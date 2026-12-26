@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Seat Finder — Find • Book • Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. GLASSMORPHISM THEME VARIABLES (LIGHT & DARK MODE)
+       ========================================================================= */
+    :root, [data-theme="light"] {
+      --bg-base: #e4dcff;
+      --bg-gradient: radial-gradient(circle at 12% 15%, #c4b5fd 0%, transparent 42%),
+                     radial-gradient(circle at 88% 18%, #bfdbfe 0%, transparent 45%),
+                     radial-gradient(circle at 75% 85%, #ddd6fe 0%, transparent 48%),
+                     linear-gradient(135deg, #ede9fe 0%, #e0e7ff 50%, #f3e8ff 100%);
+      --glass-shell: rgba(255, 255, 255, 0.56);
+      --glass-card: rgba(255, 255, 255, 0.68);
+      --glass-card-strong: rgba(255, 255, 255, 0.92);
+      --glass-input: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-shadow: 0 18px 45px rgba(76, 29, 149, 0.12);
+      --card-shadow: 0 8px 24px rgba(79, 70, 229, 0.08);
+      --text-main: #1e1b4b;
+      --text-muted: #5b567a;
+      --accent: #6366f1;
+      --accent-2: #7c3aed;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --seat-free: #16a34a;
+      --seat-free-dark: #15803d;
+      --seat-occ: #dc2626;
+      --seat-occ-dark: #b91c1c;
+      --seat-mine: #0284c7;
+      --seat-mine-dark: #0369a1;
+      --seat-blk: #64748b;
+      --seat-blk-dark: #475569;
+
+      /* Architectural Blueprint Colors (Light) */
+      --plan-header: #062152;
+      --plan-floor: #f8f1df;
+      --plan-tile: rgba(214, 198, 168, 0.34);
+      --plan-wall: #b5a694;
+      --plan-wall-inner: #8e7f6e;
+      --plan-pathway: #d8c2a6;
+      --plan-pathway-text: #7c5c3a;
+      --plan-wood: #e3ad68;
+      --plan-wood-border: #9a6530;
+      --plan-orange: #ea761c;
+      --plan-shelf: #2a79b8;
+      --plan-shelf-dark: #194d7a;
+      --plan-summary-bg: #ffffff;
+      --plan-summary-total: #c2dcff;
+      --plan-summary-text: #062152;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #090814;
+      --bg-gradient: radial-gradient(circle at 15% 15%, #2e1065 0%, transparent 45%),
+                     radial-gradient(circle at 85% 20%, #1e1b4b 0%, transparent 45%),
+                     radial-gradient(circle at 70% 85%, #3b0764 0%, transparent 50%),
+                     linear-gradient(135deg, #090814 0%, #110f29 50%, #161236 100%);
+      --glass-shell: rgba(20, 18, 46, 0.66);
+      --glass-card: rgba(30, 27, 68, 0.62);
+      --glass-card-strong: rgba(34, 30, 78, 0.94);
+      --glass-input: rgba(17, 15, 41, 0.76);
+      --glass-border: rgba(167, 139, 250, 0.28);
+      --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      --text-main: #f5f3ff;
+      --text-muted: #a5b4fc;
+      --accent: #818cf8;
+      --accent-2: #a855f7;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #9333ea 100%);
+      --accent-soft: rgba(129, 140, 248, 0.2);
+      --seat-free: #22c55e;
+      --seat-free-dark: #16a34a;
+      --seat-occ: #f87171;
+      --seat-occ-dark: #dc2626;
+      --seat-mine: #38bdf8;
+      --seat-mine-dark: #0284c7;
+      --seat-blk: #64748b;
+      --seat-blk-dark: #475569;
+
+      /* Architectural Blueprint Colors (Dark) */
+      --plan-header: #1e1b4b;
+      --plan-floor: #1a1833;
+      --plan-tile: rgba(129, 140, 248, 0.08);
+      --plan-wall: #474175;
+      --plan-wall-inner: #2e2954;
+      --plan-pathway: #29244d;
+      --plan-pathway-text: #c4b5fd;
+      --plan-wood: #8b5a2b;
+      --plan-wood-border: #c28e54;
+      --plan-orange: #c2410c;
+      --plan-shelf: #1d4ed8;
+      --plan-shelf-dark: #1e3a8a;
+      --plan-summary-bg: rgba(30, 27, 68, 0.9);
+      --plan-summary-total: rgba(99, 102, 241, 0.28);
+      --plan-summary-text: #f5f3ff;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      transition: background 0.3s ease, color 0.3s ease;
+      padding: 14px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: var(--glass-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 22px;
+    }
+
+    /* Buttons */
+    .btn-gradient {
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 8px 18px rgba(99, 102, 241, 0.32);
+      transition: transform 0.16s, box-shadow 0.16s, opacity 0.16s;
+    }
+    .btn-gradient:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 11px 22px rgba(99, 102, 241, 0.42); }
+    .btn-gradient:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-glass {
+      background: var(--glass-input);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: 0.16s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-glass:hover { background: var(--accent-soft); }
+
+    .btn-success-soft {
+      background: rgba(22, 163, 74, 0.16);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.36);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.16s;
+    }
+    [data-theme="dark"] .btn-success-soft { color: #4ade80; }
+    .btn-success-soft:hover { background: #16a34a; color: #fff; }
+
+    .btn-danger-soft {
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .btn-danger-soft:hover { background: #ef4444; color: #fff; }
+
+    /* =========================================================================
+       2. AUTH / LANDING SCREEN
+       ========================================================================= */
+    .auth-container {
+      max-width: 960px;
+      min-height: calc(100vh - 28px);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-shell {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      background: var(--glass-shell);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 30px;
+      overflow: hidden;
+      position: relative;
+    }
+    .auth-theme-float { position: absolute; top: 18px; right: 18px; z-index: 10; }
+    .auth-visual {
+      background: linear-gradient(155deg, rgba(67, 56, 202, 0.92) 0%, rgba(109, 40, 217, 0.86) 55%, rgba(30, 27, 75, 0.96) 100%);
+      color: #fff;
+      padding: 44px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-visual::after {
+      content: "";
+      position: absolute;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: rgba(167, 139, 250, 0.22);
+      filter: blur(45px);
+      bottom: -40px; right: -40px;
+      pointer-events: none;
+    }
+    .hero-logo-glow {
+      width: 92px; height: 92px; border-radius: 26px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .auth-visual h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 800; }
+    .auth-visual .tagline { margin: 10px 0 22px; font-size: 15px; color: #e0e7ff; letter-spacing: 1px; font-weight: 500; }
+    .live-pill-preview {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; flex-shrink: 0; }
+    .pulse-dot.offline { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .auth-form-side { padding: 40px 34px; display: flex; flex-direction: column; justify-content: center; }
+    .auth-switch {
+      display: flex; background: var(--glass-input); padding: 5px; border-radius: 999px;
+      border: 1px solid var(--glass-border); margin-bottom: 20px;
+    }
+    .auth-switch button {
+      flex: 1; border: none; background: transparent; padding: 10px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; color: var(--text-muted); cursor: pointer; transition: 0.2s;
+    }
+    .auth-switch button.active { background: var(--accent-gradient); color: #fff; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28); }
+    .field { margin-bottom: 13px; text-align: left; }
+    .field label {
+      display: block; font-size: 11px; font-weight: 700; color: var(--text-muted);
+      margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--glass-border);
+      background: var(--glass-input); color: var(--text-main); font-size: 14px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #ef4444; padding: 10px 14px; border-radius: 12px; font-size: 13px;
+      margin-bottom: 12px; display: none; font-weight: 500; line-height: 1.4;
+    }
+
+    /* =========================================================================
+       3. MAIN SHELL (SIDEBAR + CLEAN TOPBAR + WORKSPACE)
+       ========================================================================= */
+    .app-shell {
+      max-width: 1460px;
+      min-height: calc(100vh - 28px);
+      margin: 0 auto;
+      background: var(--glass-shell);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 28px;
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .sidebar {
+      background: var(--glass-card);
+      border-right: 1px solid var(--glass-border);
+      padding: 24px 16px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sidebar-brand { text-align: center; margin-bottom: 24px; }
+    .logo-circle {
+      width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 16px;
+      background: var(--accent-soft); color: var(--accent-2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sidebar-brand h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .nav-menu { display: flex; flex-direction: column; gap: 7px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; padding: 11px 15px; border-radius: 999px;
+      border: none; background: transparent; color: var(--text-muted); font-size: 14px;
+      font-weight: 700; cursor: pointer; text-align: left; transition: 0.18s;
+    }
+    .nav-item:hover { background: var(--accent-soft); color: var(--text-main); }
+    .nav-item.active { background: var(--accent-gradient); color: #fff; box-shadow: 0 7px 16px rgba(99, 102, 241, 0.3); }
+    .sidebar-footer {
+      text-align: center; padding-top: 14px; border-top: 1px solid var(--glass-border);
+      font-size: 12px; color: var(--text-muted); font-weight: 600;
+    }
+
+    .main-area {
+      padding: 18px 20px 28px;
+      display: flex; flex-direction: column; gap: 14px;
+      min-width: 0;
+    }
+
+    /* Sticky Clean Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 2px;
+    }
+    .search-box {
+      flex: 1 1 210px;
+      min-width: 170px;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 9px 15px;
+    }
+    .search-box input {
+      border: none; background: transparent; color: var(--text-main);
+      font-size: 13px; width: 100%; min-width: 0; outline: none;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .icon-circle-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--glass-border);
+      background: var(--glass-card); color: var(--text-main); display: flex;
+      align-items: center; justify-content: center; cursor: pointer; position: relative;
+      transition: transform 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-circle-btn:hover { background: var(--accent-soft); transform: translateY(-1px); }
+    .notif-dot {
+      position: absolute; top: -2px; right: -2px; background: #ef4444; color: #fff;
+      font-size: 10px; font-weight: 800; width: 17px; height: 17px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 7px; background: var(--glass-card);
+      border: 1px solid var(--glass-border); padding: 4px 12px 4px 4px;
+      border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+      max-width: 150px;
+    }
+    .user-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .avatar-circle {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--accent-gradient);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; flex-shrink: 0;
+    }
+
+    /* Greeting + Stats */
+    .greeting-card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 15px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .greeting-card h2 { margin: 0 0 3px; font-size: 20px; font-weight: 800; }
+    .greeting-card p { margin: 0; color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .sync-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; color: #16a34a;
+      background: rgba(34, 197, 94, 0.14); padding: 2px 8px; border-radius: 999px;
+    }
+    .sync-tag.offline { color: #b45309; background: rgba(245, 158, 11, 0.18); }
+    [data-theme="dark"] .sync-tag { color: #4ade80; }
+    [data-theme="dark"] .sync-tag.offline { color: #fcd34d; }
+    .live-mini-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mini-stat {
+      background: var(--glass-card-strong); border: 1px solid var(--glass-border);
+      padding: 7px 12px; border-radius: 13px; text-align: center; min-width: 68px;
+    }
+    .mini-stat strong { display: block; font-size: 16px; font-weight: 800; }
+    .mini-stat span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    /* Section Focus Switcher Pills */
+    .section-switcher-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .section-pill {
+      flex-shrink: 0;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-card);
+      backdrop-filter: blur(12px);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .section-pill:hover { background: var(--accent-soft); }
+    .section-pill.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.34);
+    }
+
+    /* Legend & Hint Bar */
+    .legend-bar-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .mobile-pan-hint {
+      font-size: 12px; color: var(--text-muted); font-weight: 600;
+      background: var(--accent-soft); padding: 6px 12px; border-radius: 12px;
+      border: 1px solid var(--glass-border);
+    }
+    .legend-row { display: flex; gap: 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .l-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Map + Summary Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 272px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* =========================================================================
+       4. ENLARGED ARCHITECTURAL SEATING MAP (38 Tables / 304 BIG Seats)
+       ========================================================================= */
+    .map-card { padding: 14px; min-width: 0; }
+    .map-controls-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+    }
+    .zoom-controls { display: inline-flex; align-items: center; gap: 6px; }
+    .zoom-controls button {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: var(--glass-input); color: var(--text-main); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .zoom-controls button:hover { background: var(--accent-soft); }
+    .zoom-pct { font-size: 12px; font-weight: 800; min-width: 44px; text-align: center; color: var(--text-muted); }
+
+    .map-viewport {
+      width: 100%;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 16px;
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--glass-border);
+      max-height: 78vh;
+    }
+    .map-sizer { position: relative; margin: 0 auto; }
+    .room-canvas { width: 1240px; transform-origin: top left; user-select: none; }
+
+    .plan-ribbon {
+      background: var(--plan-header);
+      border-radius: 16px 16px 4px 4px;
+      padding: 12px 24px;
+      margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      box-shadow: 0 4px 12px rgba(6, 33, 82, 0.22);
+    }
+    .ribbon-line { height: 2px; flex: 1; background: rgba(255, 255, 255, 0.65); border-radius: 2px; }
+    .ribbon-pill {
+      background: #ffffff; color: #062152;
+      font-weight: 800; font-size: 24px; padding: 5px 32px;
+      border-radius: 999px; letter-spacing: 0.2px;
+    }
+
+    .room-walls {
+      display: grid;
+      grid-template-columns: 432px 76px 732px;
+      background: var(--plan-floor);
+      background-image:
+        linear-gradient(to right, var(--plan-tile) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--plan-tile) 1px, transparent 1px);
+      background-size: 48px 48px;
+      border: 10px solid var(--plan-wall);
+      outline: 2px solid var(--plan-wall-inner);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+      min-height: 1120px;
+    }
+
+    .left-section {
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; padding-left: 34px; padding-right: 14px; padding-top: 10px;
+    }
+    .left-wall-shelf {
+      position: absolute; left: 0; top: 120px; bottom: 100px; width: 26px;
+      background: var(--plan-shelf); border: 2px solid var(--plan-shelf-dark);
+      display: flex; flex-direction: column; justify-content: space-evenly; padding: 4px 3px;
+    }
+    .shelf-book-v {
+      height: 15px; width: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, #ef4444 20%, #f59e0b 20% 45%, #e2e8f0 45% 65%, #38bdf8 65%);
+    }
+    .left-top-decor {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 10px; height: 112px; margin-bottom: 18px;
+    }
+    .alcove-group {
+      flex: 1; height: 100%; background: var(--plan-orange); border-radius: 4px;
+      position: relative; display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 0 4px; border-top: 10px solid rgba(0, 0, 0, 0.08);
+    }
+    .alcove-window {
+      position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+      width: 48px; height: 74px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #94a3b8 100%);
+      border: 3px solid #64748b; border-radius: 3px;
+    }
+    .mini-shelf {
+      width: 40px; height: 42px; background: var(--plan-shelf);
+      border: 2px solid var(--plan-shelf-dark); border-radius: 3px;
+      display: flex; flex-direction: column; justify-content: space-around; padding: 2px;
+      z-index: 2; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .shelf-row {
+      height: 7px; width: 100%;
+      background: repeating-linear-gradient(90deg, #f8fafc 0 5px, #ef4444 5px 10px, #facc15 10px 15px, #22c55e 15px 19px);
+    }
+    .left-tables-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 160px);
+      grid-template-rows: repeat(4, auto);
+      justify-content: space-between;
+      row-gap: 32px;
+      padding: 8px 4px 24px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .center-pathway-col {
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .divider-wall-pillar {
+      position: absolute; left: 0; top: 0; height: 390px; width: 10px;
+      background: var(--plan-wall); border-right: 1px solid var(--plan-wall-inner); z-index: 3;
+    }
+    .vertical-pathway-lane {
+      position: absolute; top: 0; bottom: 0; right: 0; width: 66px;
+      background: var(--plan-pathway);
+      border-left: 1px solid rgba(124, 92, 58, 0.2);
+      border-right: 1px solid rgba(124, 92, 58, 0.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pathway-label-v {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      font-weight: 800; font-size: 19px; letter-spacing: 3px;
+      color: var(--plan-pathway-text); white-space: nowrap;
+    }
+    .bottom-pathway-bar {
+      margin-left: -34px; margin-right: -14px; height: 64px;
+      background: var(--plan-pathway);
+      border-top: 1px solid rgba(124, 92, 58, 0.2);
+      display: flex; align-items: center; padding: 0 16px; gap: 36px; position: relative;
+    }
+    .entry-badge {
+      background: #062152; color: #ffffff; font-weight: 800; font-size: 16px;
+      padding: 7px 18px; border-radius: 7px; box-shadow: 0 2px 6px rgba(0,0,0,0.28); z-index: 2;
+    }
+    .pathway-label-h {
+      font-weight: 800; font-size: 19px; letter-spacing: 3px;
+      color: var(--plan-pathway-text); white-space: nowrap;
+    }
+    .pathway-corner-join { position: absolute; bottom: 0; right: -66px; width: 66px; height: 64px; background: var(--plan-pathway); }
+    .pathway-corner-curve {
+      position: absolute; bottom: 12px; right: -54px; width: 54px; height: 48px;
+      border-right: 2px solid rgba(124, 92, 58, 0.35);
+      border-bottom: 2px solid rgba(124, 92, 58, 0.35);
+      border-bottom-right-radius: 30px; pointer-events: none;
+    }
+
+    .right-section { padding: 8px 16px 20px 16px; display: flex; flex-direction: column; }
+    .right-ceiling-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 54px; padding: 0 18px; position: relative;
+    }
+    .silence-sign {
+      background: #dc2626; color: #fff; font-weight: 800; font-size: 14px;
+      padding: 4px 16px; border-radius: 7px; letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+    }
+    .ceiling-light {
+      width: 38px; height: 12px; background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #cbd5e1; border-radius: 3px;
+    }
+    .right-bookshelves-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin: 6px 2px 18px;
+    }
+    .right-shelf-unit {
+      width: 50px; height: 52px; background: var(--plan-shelf);
+      border: 2px solid var(--plan-shelf-dark); border-radius: 3px;
+      display: flex; flex-direction: column; justify-content: space-around; padding: 3px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .right-shelf-unit.spacer-after { margin-right: 16px; }
+    .right-tables-grid {
+      display: grid; grid-template-columns: repeat(4, 160px);
+      justify-content: space-between; row-gap: 18px;
+    }
+
+    /* ENLARGED 8-SEAT TABLE UNIT (96x72px Wood Center + Big Chairs) */
+    .table-unit {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; width: 160px;
+    }
+    .t-edge-h { display: flex; gap: 10px; justify-content: center; }
+    .t-middle { display: flex; align-items: center; gap: 6px; }
+    .t-edge-v { display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+
+    .t-wood {
+      width: 96px; height: 72px;
+      background: linear-gradient(160deg, var(--plan-wood) 0%, #d49448 100%);
+      border: 2px solid var(--plan-wood-border); border-radius: 8px;
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; padding: 0;
+      box-shadow: inset 0 1px 4px rgba(255,255,255,0.32), 0 3px 8px rgba(0,0,0,0.18);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    [data-theme="dark"] .t-wood { background: linear-gradient(160deg, var(--plan-wood) 0%, #6b421f 100%); }
+    .t-wood:hover { transform: scale(1.04); box-shadow: 0 0 0 2px var(--accent), 0 6px 14px rgba(99, 102, 241, 0.25); }
+    .t-wood::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      transform: translateX(-50%); background: rgba(100, 62, 24, 0.34);
+    }
+    .t-code {
+      font-size: 13px; font-weight: 900; color: #452408;
+      background: rgba(255, 255, 255, 0.82); padding: 1px 7px; border-radius: 5px; z-index: 1;
+    }
+    .t-free-badge {
+      font-size: 10px; font-weight: 800; color: #14532d;
+      background: rgba(220, 252, 231, 0.94); padding: 1px 6px; border-radius: 999px; z-index: 1;
+    }
+    .t-free-badge.full { color: #b91c1c; background: rgba(254, 226, 226, 0.94); }
+    [data-theme="dark"] .t-code { color: #fef3c7; background: rgba(15, 23, 42, 0.78); }
+    [data-theme="dark"] .t-free-badge { color: #86efac; background: rgba(20, 83, 45, 0.88); }
+    [data-theme="dark"] .t-free-badge.full { color: #fca5a5; background: rgba(127, 29, 29, 0.88); }
+
+    /* BIG, THUMB-FRIENDLY NUMBERED SEAT BUTTONS */
+    .seat-node {
+      border: 1.5px solid rgba(255, 255, 255, 0.42); padding: 0; cursor: pointer;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 12px; font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .seat-node.h { width: 34px; height: 24px; border-radius: 7px; }
+    .seat-node.v { width: 24px; height: 32px; border-radius: 7px; }
+    .seat-node:hover { transform: scale(1.16); z-index: 12; }
+
+    .seat-node.free { background: linear-gradient(180deg, var(--seat-free), var(--seat-free-dark)); box-shadow: 0 2px 0 rgba(0,0,0,0.22), 0 3px 6px rgba(22, 163, 74, 0.28); }
+    .seat-node.occupied { background: linear-gradient(180deg, var(--seat-occ), var(--seat-occ-dark)); box-shadow: 0 2px 0 rgba(0,0,0,0.25), 0 3px 6px rgba(220, 38, 38, 0.28); }
+    .seat-node.mine { background: linear-gradient(180deg, var(--seat-mine), var(--seat-mine-dark)); box-shadow: 0 0 0 2px #bae6fd, 0 3px 8px rgba(2, 132, 199, 0.42); }
+    .seat-node.blocked { background: linear-gradient(180deg, var(--seat-blk), var(--seat-blk-dark)); opacity: 0.78; }
+    .seat-node.selected { background: var(--accent-gradient); transform: scale(1.2); box-shadow: 0 0 0 2.5px #fff, 0 0 14px var(--accent-2); z-index: 15; }
+    .seat-node.search-hit { animation: pulseAmber 1.1s infinite; outline: 3px dashed #f59e0b; outline-offset: 2px; z-index: 14; }
+    @keyframes pulseAmber {
+      0%, 100% { outline-color: #f59e0b; }
+      50% { outline-color: #fde68a; }
+    }
+
+    .plan-bottom-badges { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .plan-stat-box {
+      border: 2px solid #062152; border-radius: 12px; overflow: hidden;
+      background: var(--plan-summary-bg); text-align: center; color: var(--plan-summary-text);
+    }
+    [data-theme="dark"] .plan-stat-box { border-color: rgba(167, 139, 250, 0.4); }
+    .plan-stat-head { background: var(--plan-header); color: #fff; font-weight: 800; font-size: 16px; padding: 6px 12px; }
+    .plan-stat-body { padding: 10px 12px; font-weight: 800; font-size: 17px; line-height: 1.35; }
+    .plan-stat-box.total-blue {
+      background: var(--plan-summary-total); border-color: #60a5fa;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 12px; font-size: 20px; font-weight: 900;
+    }
+
+    /* ENLARGED SECTION FOCUS GRID (Zero Horizontal Scroll) */
+    .section-decor-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      padding: 10px 14px; margin-bottom: 12px;
+      border-radius: 14px;
+      background: var(--plan-floor);
+      border: 2px solid var(--plan-wall);
+      font-size: 12px; font-weight: 800; color: var(--plan-summary-text);
+    }
+    .section-grid-view {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .section-grid-view.left-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .section-table-card {
+      background: var(--glass-input);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .section-table-card .stc-top {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0 4px;
+    }
+    .section-table-card .stc-top strong { font-size: 14px; font-weight: 800; }
+    .section-table-card .stc-top button {
+      border: none; background: var(--accent-soft); color: var(--accent-2);
+      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .section-table-card .table-unit { width: 100%; max-width: 200px; }
+    .section-table-card .seat-node.h { width: 42px; height: 34px; font-size: 13px; border-radius: 9px; }
+    .section-table-card .seat-node.v { width: 34px; height: 42px; font-size: 13px; border-radius: 9px; }
+    .section-table-card .t-wood { width: 92px; height: 90px; flex-shrink: 0; }
+
+    /* =========================================================================
+       5. TAP TABLE TO ZOOM MODAL (GIANT SEAT PICKER + INLINE RESERVE)
+       ========================================================================= */
+    .table-zoom-modal {
+      width: 100%; max-width: 460px;
+      background: var(--glass-card-strong);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border); border-radius: 28px;
+      padding: 22px 18px; text-align: center;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.38);
+      animation: popIn 0.18s ease;
+    }
+    .zoom-table-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px 0; }
+    .zoom-seat-row { display: flex; justify-content: center; gap: 12px; width: 100%; }
+    .zoom-middle-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+    .zoom-side-col { display: flex; flex-direction: column; gap: 10px; }
+    .zoom-wood-center {
+      width: 112px; height: 120px;
+      background: linear-gradient(160deg, var(--plan-wood) 0%, #d49448 100%);
+      border: 3px solid var(--plan-wood-border); border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; position: relative;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.3), 0 6px 14px rgba(0,0,0,0.2);
+    }
+    [data-theme="dark"] .zoom-wood-center { background: linear-gradient(160deg, var(--plan-wood) 0%, #6b421f 100%); }
+    .zoom-wood-center::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      transform: translateX(-50%); background: rgba(100, 62, 24, 0.34);
+    }
+    .zoom-wood-center strong {
+      font-size: 20px; font-weight: 900; color: #452408;
+      background: rgba(255,255,255,0.85); padding: 2px 10px; border-radius: 8px; z-index: 1;
+    }
+    [data-theme="dark"] .zoom-wood-center strong { color: #fef3c7; background: rgba(15,23,42,0.78); }
+    .zoom-wood-center span {
+      font-size: 11px; font-weight: 800; color: #14532d;
+      background: rgba(220,252,231,0.94); padding: 2px 8px; border-radius: 999px; z-index: 1;
+    }
+
+    .giant-seat-btn {
+      width: 100px; min-height: 58px;
+      border: 2px solid rgba(255,255,255,0.45); border-radius: 14px;
+      padding: 6px; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .giant-seat-btn:hover { transform: scale(1.04); }
+    .giant-seat-btn strong { font-size: 13px; font-weight: 900; line-height: 1.1; }
+    .giant-seat-btn small {
+      font-size: 10px; font-weight: 700; opacity: 0.95;
+      max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .giant-seat-btn.free { background: linear-gradient(180deg, var(--seat-free), var(--seat-free-dark)); box-shadow: 0 4px 10px rgba(22,163,74,0.32); }
+    .giant-seat-btn.occupied { background: linear-gradient(180deg, var(--seat-occ), var(--seat-occ-dark)); box-shadow: 0 4px 10px rgba(220,38,38,0.32); }
+    .giant-seat-btn.mine { background: linear-gradient(180deg, var(--seat-mine), var(--seat-mine-dark)); box-shadow: 0 0 0 2px #bae6fd, 0 4px 12px rgba(2,132,199,0.4); }
+    .giant-seat-btn.blocked { background: linear-gradient(180deg, var(--seat-blk), var(--seat-blk-dark)); opacity: 0.8; }
+    .giant-seat-btn.selected { background: var(--accent-gradient); box-shadow: 0 0 0 3px #fff, 0 0 18px var(--accent-2); }
+
+    .tz-inline-reserve {
+      background: var(--glass-input);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: left;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tz-inline-reserve.show { display: flex; }
+
+    /* Booking Summary Side Card */
+    .summary-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 16px; }
+    .summary-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .selected-hero-box {
+      background: var(--accent-soft); border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 12px; text-align: center;
+    }
+    .selected-hero-box small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .selected-hero-box .big-seat { font-size: 24px; font-weight: 900; color: var(--accent-2); margin-top: 2px; }
+    .summary-detail-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--glass-input); border-radius: 12px; border: 1px solid var(--glass-border);
+    }
+    .summary-icon {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft);
+      color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .summary-detail-row small { display: block; font-size: 11px; color: var(--text-muted); }
+    .summary-detail-row strong { font-size: 13px; }
+
+    /* =========================================================================
+       6. BOOKINGS, PROFILE & ADMIN ANALYTICS
+       ========================================================================= */
+    .bookings-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .booking-item-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .booking-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pill-badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-block; }
+    .pill-active { background: rgba(34, 197, 94, 0.18); color: #16a34a; }
+    .pill-expired { background: rgba(14, 165, 233, 0.18); color: #0284c7; }
+    .pill-cancelled { background: rgba(249, 115, 22, 0.18); color: #ea580c; }
+    .pill-admin { background: rgba(239, 68, 68, 0.18); color: #dc2626; }
+
+    .profile-wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .profile-header-card { padding: 22px; display: flex; align-items: center; gap: 16px; }
+    .profile-big-avatar {
+      width: 64px; height: 64px; border-radius: 50%; background: var(--accent-gradient);
+      color: #fff; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .profile-menu-item {
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-weight: 700; font-size: 14px; transition: background 0.15s;
+    }
+    .profile-menu-item:hover { background: var(--accent-soft); }
+
+    .admin-kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi-card { padding: 14px 16px; border-radius: 16px; }
+    .kpi-card small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-card strong { display: block; font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .kpi-card span { font-size: 11px; color: var(--text-muted); }
+
+    .demand-chart-card { padding: 16px 18px; margin-bottom: 16px; }
+    .demand-bars {
+      display: flex; align-items: flex-end; gap: 6px; height: 118px; padding-top: 12px; overflow-x: auto;
+    }
+    .bar-col {
+      flex: 1; min-width: 36px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      height: 100%; justify-content: flex-end;
+    }
+    .bar-fill { width: 100%; max-width: 28px; border-radius: 6px 6px 2px 2px; min-height: 4px; transition: height 0.25s; }
+    .bar-fill.high { background: linear-gradient(180deg, #ef4444, #f97316); }
+    .bar-fill.med { background: linear-gradient(180deg, #8b5cf6, #6366f1); }
+    .bar-fill.low { background: rgba(34, 197, 94, 0.55); }
+    .bar-fill.none { background: rgba(148, 163, 184, 0.25); }
+    .bar-val { font-size: 10px; font-weight: 800; color: var(--text-muted); }
+    .bar-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+    .admin-table-wrap { overflow-x: auto; padding: 8px; max-height: 480px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--glass-border); }
+    th {
+      color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
+      position: sticky; top: 0; background: var(--glass-card-strong); z-index: 2;
+    }
+
+    .legacy-note {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #b45309;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+    [data-theme="dark"] .legacy-note { color: #fcd34d; }
+
+    /* Modals & Toast Stack */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(9, 8, 20, 0.58);
+      backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 14px; z-index: 200;
+    }
+    .modal-backdrop.elevated { z-index: 220; }
+    .modal-backdrop.active { display: flex; }
+    .modal-glass {
+      width: 100%; max-width: 400px; background: var(--glass-card-strong);
+      backdrop-filter: blur(24px); border: 1px solid var(--glass-border);
+      border-radius: 26px; padding: 26px 22px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .check-badge-glow {
+      width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 26px rgba(34, 197, 94, 0.4);
+    }
+    .confirm-box {
+      background: var(--glass-input); border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 12px 14px; margin: 16px 0; text-align: left;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .toast-stack {
+      position: fixed; top: 16px; right: 16px; z-index: 350;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: var(--glass-card-strong);
+      backdrop-filter: blur(18px); border: 1px solid var(--glass-border);
+      color: var(--text-main); padding: 12px 16px; border-radius: 14px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+      max-width: 320px; animation: slideIn 0.22s ease;
+    }
+    .toast.error { border-color: rgba(239,68,68,0.45); color: #ef4444; }
+    .toast.success { border-color: rgba(34,197,94,0.45); color: #16a34a; }
+    @keyframes slideIn {
+      from { transform: translateX(20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 1120px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+      .section-grid-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .section-grid-view.left-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      body { padding: 8px 8px 80px; }
+      .auth-shell { grid-template-columns: 1fr; }
+      .app-shell { grid-template-columns: 1fr; border-radius: 22px; }
+      .sidebar { display: none; }
+      .main-area { padding: 14px 12px 22px; }
+      .mobile-bottom-nav {
+        display: flex; position: fixed; bottom: 10px; left: 10px; right: 10px;
+        background: var(--glass-card-strong); backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border); border-radius: 999px;
+        padding: 5px; justify-content: space-around; z-index: 100;
+        box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      }
+      .mobile-nav-btn {
+        flex: 1; border: none; background: transparent; color: var(--text-muted);
+        padding: 7px 4px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+      }
+      .mobile-nav-btn.active { background: var(--accent-gradient); color: #fff; }
+      .giant-seat-btn { width: 88px; min-height: 54px; }
+      .zoom-wood-center { width: 96px; height: 114px; }
+    }
+    @media (max-width: 520px) {
+      .search-box { order: 2; max-width: 100%; flex: 1 1 100%; }
+      .topbar-right { order: 1; width: 100%; justify-content: flex-end; }
+      .section-table-card { padding: 12px 6px; }
+      .section-table-card .seat-node.h { width: 38px; height: 32px; font-size: 12px; }
+      .section-table-card .seat-node.v { width: 32px; height: 38px; font-size: 12px; }
+      .section-table-card .t-wood { width: 76px; height: 84px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- AUTH / LANDING SCREEN -->
+  <div id="auth-screen" class="auth-container">
+    <div class="auth-shell">
+      <button class="icon-circle-btn auth-theme-float" onclick="toggleTheme()" title="Toggle Dark / Light Mode">
+        <span id="auth-theme-icon">🌙</span>
+      </button>
+
+      <div class="auth-visual">
+        <div class="hero-logo-glow">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            <circle cx="12" cy="5" r="2" fill="white"/>
+          </svg>
+        </div>
+        <h1>Library<br>Seat Finder</h1>
+        <div class="tagline">Find • Book • Study</div>
+        <div class="live-pill-preview">
+          <span class="pulse-dot" id="auth-pulse-dot"></span>
+          <span id="auth-live-count">Loading live seats...</span>
+        </div>
+      </div>
+
+      <div class="auth-form-side">
+        <div class="auth-switch">
+          <button id="btn-mode-login" class="active" onclick="setAuthMode('login')">Student Login</button>
+          <button id="btn-mode-register" onclick="setAuthMode('register')">Register</button>
+        </div>
+        <div id="auth-error" class="error-banner"></div>
+        <form onsubmit="handleAuth(event)">
+          <div id="reg-only-fields" style="display:none;">
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="reg-name" placeholder="e.g. Ram" />
+            </div>
+            <div class="field">
+              <label>Student ID / Roll No</label>
+              <input type="text" id="reg-sid" placeholder="e.g. ••••" />
+            </div>
+          </div>
+          <div class="field">
+            <label>College Email</label>
+            <input type="email" id="auth-email" required placeholder="student@college.edu" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="auth-pass" required minlength="6" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn-gradient" style="width:100%; margin-top:4px;" id="auth-submit-label">Get Started →</button>
+        </form>
+        <div style="margin-top:16px; text-align:center;">
+          <button class="btn-glass" onclick="openAdminModal()">🛡️ Library Admin Access</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell" style="display:none;">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="logo-circle">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <h2>Library<br>Seat Finder</h2>
+        </div>
+
+        <nav class="nav-menu">
+          <button class="nav-item active" id="side-dashboard" onclick="switchView('dashboard')"><span>🏠</span> Dashboard</button>
+          <button class="nav-item" id="side-bookings" onclick="switchView('bookings')"><span>📅</span> My Bookings</button>
+          <button class="nav-item" id="side-profile" onclick="switchView('profile')"><span>👤</span> Profile</button>
+          <button class="nav-item" id="side-admin" onclick="openAdminModal()"><span>🛡️</span> Admin</button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">📚 Find • Book • Study</div>
+    </aside>
+
+    <main class="main-area">
+      <!-- Clean Topbar -->
+      <div class="topbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="seat-search" placeholder="Search seat or table (e.g. R12-4, L1)..." oninput="handleSearchInput()" />
+        </div>
+        <div class="topbar-right">
+          <button class="icon-circle-btn" onclick="toggleTheme()" title="Switch Dark / Light Mode"><span id="app-theme-icon">🌙</span></button>
+          <button class="icon-circle-btn" onclick="switchView('bookings')" title="Active Bookings">
+            <span>🔔</span><span class="notif-dot" id="active-notif-count">0</span>
+          </button>
+          <div class="user-chip" onclick="switchView('profile')">
+            <div class="avatar-circle" id="top-avatar">S</div>
+            <span id="top-username">Student</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW A: DASHBOARD -->
+      <div id="view-dashboard" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="greeting-card">
+          <div>
+            <h2 id="greeting-title">Hello, Student 👋</h2>
+            <p>
+              <span>Central Library • Main Reading Hall (38 Tables, 304 Seats)</span>
+              <span class="sync-tag" id="sync-tag"><span class="pulse-dot" id="sync-pulse-dot" style="width:7px;height:7px;"></span><span id="sync-status-label">Connecting...</span></span>
+            </p>
+          </div>
+          <div class="live-mini-stats">
+            <div class="mini-stat"><strong id="stat-total">304</strong><span>Total</span></div>
+            <div class="mini-stat"><strong style="color:var(--seat-free);" id="stat-free">304</strong><span>Available</span></div>
+            <div class="mini-stat"><strong style="color:var(--seat-occ);" id="stat-occ">0</strong><span>Occupied</span></div>
+            <div class="mini-stat"><strong style="color:var(--seat-blk);" id="stat-blk">0</strong><span>Blocked</span></div>
+          </div>
+        </div>
+
+        <!-- Section Focus Switcher Pills -->
+        <div class="section-switcher-bar" id="section-switcher">
+          <button class="section-pill active" id="sec-pill-FULL" onclick="setSectionMode('FULL')">Full Hall (304)</button>
+          <button class="section-pill" id="sec-pill-LEFT" onclick="setSectionMode('LEFT')">Left · L1–L6 (48)</button>
+          <button class="section-pill" id="sec-pill-RIGHT1" onclick="setSectionMode('RIGHT1')">Right 1–4 · R1–R16 (128)</button>
+          <button class="section-pill" id="sec-pill-RIGHT2" onclick="setSectionMode('RIGHT2')">Right 5–8 · R17–R32 (128)</button>
+        </div>
+
+        <div class="legend-bar-row">
+          <div class="mobile-pan-hint" id="map-hint-bar">Tap any numbered chair or tap a wooden table to open the giant seat picker</div>
+          <div class="legend-row">
+            <span class="legend-item"><i class="l-dot" style="background:var(--seat-free);"></i> Available</span>
+            <span class="legend-item"><i class="l-dot" style="background:var(--seat-occ);"></i> Occupied</span>
+            <span class="legend-item"><i class="l-dot" style="background:var(--seat-mine);"></i> Yours</span>
+            <span class="legend-item"><i class="l-dot" style="background:var(--seat-blk);"></i> Blocked</span>
+            <span class="legend-item"><i class="l-dot" style="background:var(--accent-2);"></i> Selected</span>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="glass-panel map-card">
+            <div class="map-controls-bar">
+              <strong style="font-size:15px;" id="map-mode-heading">Library Seating Map — Full Hall (304)</strong>
+              <div class="zoom-controls" id="zoom-controls-wrap">
+                <button onclick="adjustZoom(-0.14)" title="Zoom out">−</button>
+                <span class="zoom-pct" id="zoom-label">72%</span>
+                <button onclick="adjustZoom(0.14)" title="Zoom in">+</button>
+                <button onclick="fitMapToContainer()">Fit</button>
+              </div>
+            </div>
+
+            <!-- FULL HALL ARCHITECTURAL BLUEPRINT -->
+            <div class="map-viewport" id="map-viewport">
+              <div class="map-sizer" id="map-sizer">
+                <div class="room-canvas" id="room-canvas">
+                  <div class="plan-ribbon">
+                    <div class="ribbon-line"></div>
+                    <div class="ribbon-pill">Library Seating Map</div>
+                    <div class="ribbon-line"></div>
+                  </div>
+
+                  <div class="room-walls">
+                    <!-- LEFT SECTION: 6 Tables x 8 Seats (48 Seats) -->
+                    <div class="left-section">
+                      <div class="left-wall-shelf" id="left-wall-shelf"></div>
+
+                      <div class="left-top-decor">
+                        <div class="alcove-group">
+                          <div class="alcove-window"></div>
+                          <div class="mini-shelf"><div class="shelf-row"></div><div class="shelf-row"></div></div>
+                          <div class="mini-shelf"><div class="shelf-row"></div><div class="shelf-row"></div></div>
+                        </div>
+                        <div class="alcove-group">
+                          <div class="alcove-window"></div>
+                          <div class="mini-shelf"><div class="shelf-row"></div><div class="shelf-row"></div></div>
+                          <div class="mini-shelf"><div class="shelf-row"></div><div class="shelf-row"></div></div>
+                        </div>
+                      </div>
+
+                      <div class="left-tables-grid" id="left-tables-grid"></div>
+
+                      <div class="bottom-pathway-bar">
+                        <span class="entry-badge">Entry</span>
+                        <span class="pathway-label-h">PATHWAY →</span>
+                        <div class="pathway-corner-join"></div>
+                        <div class="pathway-corner-curve"></div>
+                      </div>
+                    </div>
+
+                    <!-- CENTER DIVIDER WALL + VERTICAL PATHWAY -->
+                    <div class="center-pathway-col">
+                      <div class="divider-wall-pillar"></div>
+                      <div class="vertical-pathway-lane">
+                        <span class="pathway-label-v">PATHWAY →</span>
+                      </div>
+                    </div>
+
+                    <!-- RIGHT SECTION: 8 Rows x 4 Tables = 32 Tables (256 Seats) -->
+                    <div class="right-section">
+                      <div class="right-ceiling-strip">
+                        <svg width="50" height="28" viewBox="0 0 60 30" fill="#1e293b">
+                          <circle cx="30" cy="14" r="5"/><path d="M25 14L4 8M35 14L56 10M30 19L30 28" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <div class="ceiling-light"></div>
+                        <div class="silence-sign">Silence</div>
+                        <div class="ceiling-light"></div>
+                        <svg width="50" height="28" viewBox="0 0 60 30" fill="#1e293b">
+                          <circle cx="30" cy="14" r="5"/><path d="M25 14L4 8M35 14L56 10M30 19L30 28" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                      </div>
+
+                      <div class="right-bookshelves-row" id="right-bookshelves-row"></div>
+                      <div class="right-tables-grid" id="right-tables-grid"></div>
+                    </div>
+                  </div>
+
+                  <div class="plan-bottom-badges">
+                    <div class="plan-stat-box">
+                      <div class="plan-stat-head">Left Section</div>
+                      <div class="plan-stat-body">6 Tables × 8 Seats<br>(48 Seats)</div>
+                    </div>
+                    <div class="plan-stat-box">
+                      <div class="plan-stat-head">Right Section</div>
+                      <div class="plan-stat-body">8 Rows × 4 Tables = 32 Tables<br>(256 Seats)</div>
+                    </div>
+                    <div class="plan-stat-box total-blue">
+                      <div>Total Tables: 38</div>
+                      <div>Total Seats: 304</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ENLARGED SECTION FOCUS DECOR & GRID -->
+            <div class="section-decor-banner" id="section-decor-banner" style="display:none;"></div>
+            <div class="section-grid-view" id="section-grid-view" style="display:none;"></div>
+          </div>
+
+          <!-- Booking Summary Card -->
+          <div class="glass-panel summary-card">
+            <h3>🪑 Booking Summary</h3>
+            <div class="selected-hero-box">
+              <small>Selected Seat</small>
+              <div class="big-seat" id="sum-seat-code">Pick a Seat</div>
+            </div>
+            <div class="summary-detail-row">
+              <div class="summary-icon">📍</div>
+              <div><small>Section / Table</small><strong id="sum-section-table">—</strong></div>
+            </div>
+            <div class="summary-detail-row">
+              <div class="summary-icon">⏱️</div>
+              <div style="flex:1;">
+                <small>Duration (Auto-Releases)</small>
+                <select id="sum-duration" onchange="syncDuration('sum')" style="width:100%; margin-top:4px; padding:6px 8px; border-radius:8px; border:1px solid var(--glass-border); background:var(--glass-card-strong); color:var(--text-main); font-weight:700;">
+                  <option value="1">1 Minute (Quick Test)</option>
+                  <option value="30">30 Minutes</option>
+                  <option value="60" selected>1 Hour</option>
+                  <option value="120">2 Hours</option>
+                  <option value="180">3 Hours</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-gradient" id="reserve-btn" disabled onclick="reserveSelectedSeat()">Reserve Seat →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW B: MY BOOKINGS -->
+      <div id="view-bookings" style="display:none;">
+        <h2 style="margin:0 0 14px; font-size:20px;">📅 My Bookings & Cancellation History</h2>
+        <div class="bookings-list" id="bookings-list"></div>
+      </div>
+
+      <!-- VIEW C: PROFILE -->
+      <div id="view-profile" style="display:none;">
+        <div class="profile-wrap">
+          <div class="glass-panel profile-header-card">
+            <div class="profile-big-avatar" id="prof-avatar">S</div>
+            <div>
+              <h2 style="margin:0 0 4px;" id="prof-name">Student Name</h2>
+              <div style="color:var(--text-muted); font-weight:700; font-size:13px;" id="prof-sid">ID: —</div>
+              <div style="color:var(--text-muted); font-size:12px;" id="prof-email">email@college.edu</div>
+            </div>
+          </div>
+          <div class="glass-panel" style="overflow:hidden;">
+            <div class="profile-menu-item" onclick="switchView('bookings')"><span>📅 My Bookings & History</span><span>›</span></div>
+            <div class="profile-menu-item" style="border-top:1px solid var(--glass-border);" onclick="toggleTheme()">
+              <span>🌓 Appearance (Light / Dark Mode)</span><span id="prof-theme-label">Light</span>
+            </div>
+            <div class="profile-menu-item" style="border-top:1px solid var(--glass-border);" onclick="openAdminModal()"><span>🛡️ Admin Panel & CSV Export</span><span>›</span></div>
+          </div>
+          <button class="btn-danger-soft" style="width:100%; padding:13px;" onclick="logoutUser()">🚪 Logout</button>
+        </div>
+      </div>
+
+      <!-- VIEW D: ADMIN PANEL + ANALYTICS + CSV EXPORT -->
+      <div id="view-admin" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="margin:0; font-size:20px;">🛡️ Admin Panel & Analytics</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="admin-range-select" onchange="refreshAdminView()" class="btn-glass">
+              <option value="ALL">All Time</option>
+              <option value="TODAY">Today</option>
+              <option value="7D">Last 7 Days</option>
+              <option value="30D">Last 30 Days</option>
+            </select>
+            <button class="btn-success-soft" onclick="exportBookingsCSV('FULL')">📥 Export Analytics CSV</button>
+            <button class="btn-glass" onclick="exportBookingsCSV('RAW')">📄 Raw Log CSV</button>
+            <button class="btn-danger-soft" onclick="openReleaseAllModal()">Release All</button>
+            <button class="btn-glass" onclick="exitAdmin()">Exit Admin</button>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid">
+          <div class="glass-panel kpi-card"><small>Total Bookings</small><strong id="kpi-total">0</strong><span id="kpi-active-sub">0 active</span></div>
+          <div class="glass-panel kpi-card"><small>Cancelled / Released</small><strong id="kpi-cancelled" style="color:#ea580c;">0</strong><span id="kpi-cancel-rate">0% rate</span></div>
+          <div class="glass-panel kpi-card"><small>Peak (High) Hour</small><strong id="kpi-peak" style="font-size:15px; color:#dc2626;">—</strong><span id="kpi-peak-cnt">No data yet</span></div>
+          <div class="glass-panel kpi-card"><small>Lowest Hour</small><strong id="kpi-low" style="font-size:15px; color:#16a34a;">—</strong><span id="kpi-low-cnt">8 AM – 8 PM</span></div>
+          <div class="glass-panel kpi-card"><small>Avg Duration</small><strong id="kpi-avg">0m</strong><span id="kpi-actual-sub">Actual: 0m</span></div>
+        </div>
+
+        <div class="glass-panel demand-chart-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:14px;">Hourly Seat Booking Demand (High vs Low)</strong>
+            <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Red = High • Violet = Medium • Green = Low</span>
+          </div>
+          <div class="demand-bars" id="admin-demand-bars"></div>
+        </div>
+
+        <div class="legacy-note" id="admin-legacy-note"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="text" id="admin-search" placeholder="Search seat (R12-4) or student..." oninput="renderAdminSeatTable()" class="btn-glass" style="flex:1; min-width:200px; border-radius:14px;" />
+          <select id="admin-status-filter" onchange="renderAdminSeatTable()" class="btn-glass">
+            <option value="ALL">All Statuses</option>
+            <option value="occupied">Occupied</option>
+            <option value="blocked">Blocked</option>
+            <option value="free">Available</option>
+          </select>
+        </div>
+
+        <div class="glass-panel admin-table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr><th>Section</th><th>Seat</th><th>Status</th><th>Student</th><th>Time Left</th><th>Action</th></tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:0 0 8px; font-size:15px;">Recent Booking & Cancellation Log</h3>
+        <div class="glass-panel admin-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Seat</th><th>Student</th><th>Booked At</th><th>Booked / Actual Dur</th><th>Status</th><th>Cancel / End Details</th></tr>
+            </thead>
+            <tbody id="admin-log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 4-Item Mobile Bottom Navigation -->
+  <div class="mobile-bottom-nav" id="mobile-nav" style="display:none;">
+    <button class="mobile-nav-btn active" id="mob-dashboard" onclick="switchView('dashboard')"><span>🏠</span>Map</button>
+    <button class="mobile-nav-btn" id="mob-bookings" onclick="switchView('bookings')"><span>📅</span>Bookings</button>
+    <button class="mobile-nav-btn" id="mob-profile" onclick="switchView('profile')"><span>👤</span>Profile</button>
+    <button class="mobile-nav-btn" id="mob-admin" onclick="openAdminModal()"><span>🛡️</span>Admin</button>
+  </div>
+
+  <!-- MODAL 1: ENLARGED "TAP TABLE TO ZOOM" GIANT SEAT PICKER + INLINE RESERVE -->
+  <div class="modal-backdrop" id="table-zoom-modal" onclick="if(event.target===this) closeTableZoomModal()">
+    <div class="table-zoom-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="text-align:left;">
+          <h2 style="margin:0; font-size:20px;" id="tz-title">Table L1</h2>
+          <small style="color:var(--text-muted); font-weight:600;" id="tz-subtitle">Left Section • Tap any giant seat below</small>
+        </div>
+        <button class="icon-circle-btn" onclick="closeTableZoomModal()" title="Close">✕</button>
+      </div>
+
+      <div class="zoom-table-stage" id="tz-stage"></div>
+
+      <!-- Inline reserve drawer inside the giant picker modal -->
+      <div class="tz-inline-reserve" id="tz-inline-reserve">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong id="tz-selected-label" style="font-size:14px; color:var(--accent-2);">Selected: —</strong>
+          <select id="tz-duration" onchange="syncDuration('tz')" style="padding:6px 10px; border-radius:8px; border:1px solid var(--glass-border); background:var(--glass-card-strong); color:var(--text-main); font-weight:700; font-size:12px;">
+            <option value="1">1 Minute (Quick Test)</option>
+            <option value="30">30 Minutes</option>
+            <option value="60" selected>1 Hour</option>
+            <option value="120">2 Hours</option>
+            <option value="180">3 Hours</option>
+          </select>
+        </div>
+        <button class="btn-gradient" id="tz-reserve-btn" style="width:100%;" onclick="reserveFromZoomModal()">Reserve Seat →</button>
+      </div>
+
+      <button class="btn-glass" style="width:100%; justify-content:center;" onclick="closeTableZoomModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SEAT BOOKED CONFIRMATION -->
+  <div class="modal-backdrop elevated" id="booked-modal" onclick="if(event.target===this) closeBookedModal(false)">
+    <div class="modal-glass">
+      <div class="check-badge-glow">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 style="margin:0 0 5px;">Seat Booked!</h2>
+      <p style="margin:0; font-size:13px; color:var(--text-muted);">Your seat has been reserved in real time.</p>
+      <div class="confirm-box">
+        <div class="summary-detail-row"><div class="summary-icon">🪑</div><div><small>Seat</small><strong id="conf-seat">—</strong></div></div>
+        <div class="summary-detail-row"><div class="summary-icon">📍</div><div><small>Section / Table</small><strong id="conf-location">—</strong></div></div>
+        <div class="summary-detail-row"><div class="summary-icon">🕒</div><div><small>Time</small><strong id="conf-time">—</strong></div></div>
+      </div>
+      <button class="btn-gradient" style="width:100%; margin-bottom:8px;" onclick="closeBookedModal(true)">View My Bookings</button>
+      <button class="btn-glass" style="width:100%; justify-content:center;" onclick="closeBookedModal(false)">Back to Map</button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: OCCUPIED INFO / CANCEL WITH REASON -->
+  <div class="modal-backdrop elevated" id="seat-info-modal" onclick="if(event.target===this) closeSeatInfoModal()">
+    <div class="modal-glass">
+      <h2 style="margin:0 0 6px;" id="info-seat-title">Seat Details</h2>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;" id="info-seat-desc"></p>
+      <div id="cancel-reason-box" style="display:none; text-align:left; margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Cancellation Reason (Logged for Admin Report)</label>
+          <select id="cancel-reason-select">
+            <option value="Leaving early">Leaving early</option>
+            <option value="Switching to another seat">Switching to another seat</option>
+            <option value="Attending class / meeting">Attending class / meeting</option>
+            <option value="Booked by mistake">Booked by mistake</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-danger-soft" id="info-cancel-btn" style="width:100%; margin-bottom:8px; display:none;" onclick="confirmCancelFromModal()">Cancel My Booking</button>
+      <button class="btn-glass" style="width:100%; justify-content:center;" onclick="closeSeatInfoModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADMIN PASSCODE -->
+  <div class="modal-backdrop elevated" id="admin-modal" onclick="if(event.target===this) closeAdminModal()">
+    <div class="modal-glass">
+      <h2 style="margin:0 0 6px;">🛡️ Admin Access</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Enter the library admin passcode.</p>
+      <div class="field"><input type="password" id="admin-code-input" placeholder="Enter Passcode" onkeypress="if(event.key==='Enter') unlockAdmin()" /></div>
+      <button class="btn-gradient" style="width:100%; margin-bottom:8px;" onclick="unlockAdmin()">Unlock Admin Panel</button>
+      <button class="btn-glass" style="width:100%; justify-content:center;" onclick="closeAdminModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ADMIN RELEASE ONE / ALL REASON -->
+  <div class="modal-backdrop elevated" id="admin-release-modal" onclick="if(event.target===this) closeAdminReleaseModal()">
+    <div class="modal-glass">
+      <h2 style="margin:0 0 6px;" id="admin-rel-title">Release Seat</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;" id="admin-rel-desc">Enter a reason to record in the Admin CSV log.</p>
+      <div class="field">
+        <label>Reason</label>
+        <input type="text" id="admin-rel-reason" placeholder="Cleared by Admin" onkeypress="if(event.key==='Enter') confirmAdminReleaseAction()" />
+      </div>
+      <button class="btn-danger-soft" style="width:100%; margin-bottom:8px;" onclick="confirmAdminReleaseAction()">Confirm Release</button>
+      <button class="btn-glass" style="width:100%; justify-content:center;" onclick="closeAdminReleaseModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Firebase v10.12.2 Compat SDKs (Matches original index.html: Auth + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. FIREBASE CONFIG (Copied verbatim from original index.html)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyArmSFlLVn6ZeAS84qfDnqlHNJcIrUtBDU",
+      authDomain: "library-seat-finder-67361.firebaseapp.com",
+      databaseURL: "https://library-seat-finder-67361-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "library-seat-finder-67361",
+      storageBucket: "library-seat-finder-67361.firebasestorage.app",
+      messagingSenderId: "504532794944",
+      appId: "1:504532794944:web:5850809b00bc2a297169a5"
+    };
+
+    // =========================================================================
+    // 2. SETTINGS & SINGLE-FLOOR LAYOUT (38 Tables × 8 Seats = 304 Seats)
+    // =========================================================================
+    const ADMIN_PASSCODE = "IDT123";
+    const ALLOW_MULTIPLE_SEATS = false;
+    const SEAT_PREFIX = "floor_1_";
+    const BASE_CANVAS_WIDTH = 1240;
+    const SEATS_PER_TABLE = 8;
+    const THEME_STORAGE_KEY = "library_theme";
+
+    const LEFT_TABLES = [
+      { code: "L1", row: 1, col: 1 },
+      { code: "L2", row: 2, col: 1 },
+      { code: "L3", row: 3, col: 1 },
+      { code: "L4", row: 4, col: 1 },
+      { code: "L5", row: 1, col: 2 },
+      { code: "L6", row: 2, col: 2 }
+    ];
+    const RIGHT_TABLES = Array.from({ length: 32 }, (_, i) => ({ code: "R" + (i + 1) }));
+
+    // Initialize Firebase Realtime Database & Email/Password Auth
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    const seatsRef = db.ref("seats");
+
+    // App State
+    let authMode = "login";
+    let currentUser = null;     // Firebase Auth user
+    let userProfile = null;     // { name, studentId, email }
+    let pendingRegProfile = null;
+    let activeHistoryRef = null;
+    let adminHistoryRef = null;
+    let adminUsersRef = null;
+    let isAdmin = false;
+    let isBookingBusy = false;
+    let sectionMode = "FULL";   // "FULL" | "LEFT" | "RIGHT1" | "RIGHT2"
+    let selectedSeat = null;    // { seatKey, seatCode, tableCode, section }
+    let zoomedTable = null;     // { tableCode, section }
+    let liveSeats = {};
+    let userHistory = {};       // history/${currentUser.uid}
+    let allHistoryNested = {};  // history/ (all users, loaded only in Admin mode)
+    let allUsersData = {};      // users/   (all users, loaded only in Admin mode)
+    let inspectedCancel = null;
+    let pendingAdminRelease = null;
+    let mapZoom = window.innerWidth <= 768 ? 0.72 : 0.85;
+    const releasingSet = new Set();
+
+    function makeSeatKey(seatCode) { return SEAT_PREFIX + seatCode; }
+
+    function showToast(msg, type = "info") {
+      const stack = document.getElementById("toast-stack");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function syncDuration(src) {
+      const sumSel = document.getElementById("sum-duration");
+      const tzSel = document.getElementById("tz-duration");
+      if (src === "sum") tzSel.value = sumSel.value;
+      else sumSel.value = tzSel.value;
+    }
+
+    // Build static decorative bookshelves once
+    (function initDecor() {
+      document.getElementById("left-wall-shelf").innerHTML =
+        Array.from({ length: 20 }, () => `<div class="shelf-book-v"></div>`).join("");
+      document.getElementById("right-bookshelves-row").innerHTML =
+        Array.from({ length: 11 }, (_, i) =>
+          `<div class="right-shelf-unit${i === 0 ? " spacer-after" : ""}"><div class="shelf-row"></div><div class="shelf-row"></div><div class="shelf-row"></div></div>`
+        ).join("");
+    })();
+
+    // =========================================================================
+    // 3. THEME TOGGLE (LIGHT / DARK)
+    // =========================================================================
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch (_) {}
+      const icon = theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("auth-theme-icon").textContent = icon;
+      document.getElementById("app-theme-icon").textContent = icon;
+      document.getElementById("prof-theme-label").textContent = theme === "dark" ? "Dark Mode" : "Light Mode";
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(cur === "light" ? "dark" : "light");
+    }
+    try { applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "light"); } catch (_) { applyTheme("light"); }
+
+    // =========================================================================
+    // 4. REALTIME DATABASE CONNECTIVITY STATUS
+    // =========================================================================
+    db.ref(".info/connected").on("value", (snap) => {
+      const connected = Boolean(snap.val());
+      const tag = document.getElementById("sync-tag");
+      const lbl = document.getElementById("sync-status-label");
+      const dot = document.getElementById("sync-pulse-dot");
+      const authDot = document.getElementById("auth-pulse-dot");
+      lbl.textContent = connected ? "Live Sync Active" : "Reconnecting...";
+      tag.classList.toggle("offline", !connected);
+      dot.classList.toggle("offline", !connected);
+      authDot.classList.toggle("offline", !connected);
+    });
+
+    // =========================================================================
+    // 5. ZOOM & READABLE DEFAULT CONTROLS
+    // =========================================================================
+    function applyMapZoom() {
+      const canvas = document.getElementById("room-canvas");
+      const sizer = document.getElementById("map-sizer");
+      if (!canvas || !sizer) return;
+      canvas.style.transform = `scale(${mapZoom})`;
+      sizer.style.width = Math.round(BASE_CANVAS_WIDTH * mapZoom) + "px";
+      sizer.style.height = Math.round((canvas.offsetHeight || 1260) * mapZoom) + "px";
+      document.getElementById("zoom-label").textContent = Math.round(mapZoom * 100) + "%";
+    }
+    function applyReadableDefaultZoom() {
+      const vp = document.getElementById("map-viewport");
+      if (window.innerWidth <= 768) {
+        mapZoom = 0.72; // Readable pannable zoom on mobile (never 34%)
+      } else if (vp && vp.clientWidth > 0) {
+        mapZoom = Math.min(1.0, Math.max(0.72, +((vp.clientWidth - 22) / BASE_CANVAS_WIDTH).toFixed(2)));
+      } else {
+        mapZoom = 0.85;
+      }
+      applyMapZoom();
+    }
+    function adjustZoom(delta) {
+      mapZoom = Math.min(1.6, Math.max(0.32, +(mapZoom + delta).toFixed(2)));
+      applyMapZoom();
+    }
+    function fitMapToContainer() {
+      const vp = document.getElementById("map-viewport");
+      if (!vp || vp.clientWidth === 0) return;
+      mapZoom = Math.min(1.0, Math.max(0.32, +((vp.clientWidth - 18) / BASE_CANVAS_WIDTH).toFixed(2)));
+      applyMapZoom();
+    }
+
+    window.addEventListener("resize", () => {
+      const mob = document.getElementById("mobile-nav");
+      mob.style.display = (Boolean(currentUser || isAdmin) && window.innerWidth <= 860) ? "flex" : "none";
+      if (sectionMode === "FULL" && document.getElementById("app-shell").style.display !== "none" &&
+          document.getElementById("view-dashboard").style.display !== "none") {
+        applyMapZoom();
+      }
+    });
+
+    // =========================================================================
+    // 6. SECTION FOCUS SWITCHER
+    // =========================================================================
+    function setSectionMode(mode) {
+      sectionMode = mode;
+      ["FULL", "LEFT", "RIGHT1", "RIGHT2"].forEach(m => {
+        const pill = document.getElementById("sec-pill-" + m);
+        if (pill) pill.classList.toggle("active", m === mode);
+      });
+
+      const isFull = mode === "FULL";
+      document.getElementById("map-viewport").style.display = isFull ? "block" : "none";
+      document.getElementById("zoom-controls-wrap").style.display = isFull ? "inline-flex" : "none";
+      document.getElementById("section-decor-banner").style.display = isFull ? "none" : "flex";
+      document.getElementById("section-grid-view").style.display = isFull ? "none" : "grid";
+
+      const headings = {
+        FULL: "Library Seating Map — Full Hall (304)",
+        LEFT: "Left Section · Tables L1–L6 (48 Seats)",
+        RIGHT1: "Right Section · Rows 1–4 · R1–R16 (128 Seats)",
+        RIGHT2: "Right Section · Rows 5–8 · R17–R32 (128 Seats)"
+      };
+      document.getElementById("map-mode-heading").textContent = headings[mode] || headings.FULL;
+
+      const banners = {
+        LEFT: `<span>🟧 2 Orange Window Alcoves + 📚 Blue Bookshelves</span><span class="entry-badge" style="font-size:11px;padding:3px 10px;">Entry → PATHWAY</span>`,
+        RIGHT1: `<span>🌀 Ceiling Fans</span><span class="silence-sign" style="font-size:11px;padding:2px 10px;">Silence</span><span>📚 11 Blue Bookshelves</span>`,
+        RIGHT2: `<span>Quiet Study Wing • Rows 5–8 (Tables R17–R32)</span><span>8 Seats per Divided Table</span>`
+      };
+      if (!isFull) document.getElementById("section-decor-banner").innerHTML = banners[mode] || "";
+
+      renderActiveMap();
+      if (isFull) setTimeout(applyMapZoom, 20);
+    }
+
+    // =========================================================================
+    // 7. FIREBASE AUTHENTICATION (Email/Password + users/${uid})
+    // =========================================================================
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("auth-error").style.display = "none";
+      document.getElementById("reg-only-fields").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("btn-mode-login").classList.toggle("active", mode === "login");
+      document.getElementById("btn-mode-register").classList.toggle("active", mode === "register");
+      document.getElementById("auth-submit-label").textContent = mode === "login" ? "Get Started →" : "Create Account →";
+    }
+
+    function applyStudentUI(prof) {
+      if (!prof) return;
+      const cleanName = (prof.name || "Student").trim() || "Student";
+      const firstName = cleanName.split(/\s+/)[0];
+      document.getElementById("greeting-title").textContent = `Hello, ${firstName} 👋`;
+      document.getElementById("top-avatar").textContent = firstName[0].toUpperCase();
+      document.getElementById("top-username").textContent = firstName;
+      document.getElementById("prof-avatar").textContent = firstName[0].toUpperCase();
+      document.getElementById("prof-name").textContent = cleanName;
+      document.getElementById("prof-sid").textContent = `ID: ${prof.studentId || "—"}`;
+      document.getElementById("prof-email").textContent = prof.email || "";
+    }
+
+    function friendlyAuthError(err) {
+      const code = err && err.code ? err.code : "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Incorrect email or password. Switch to Register if you haven't created an account yet.";
+      }
+      if (code === "auth/email-already-in-use") {
+        return "This email is already registered. Please switch to Student Login.";
+      }
+      if (code === "auth/weak-password") {
+        return "Password must be at least 6 characters.";
+      }
+      if (code === "auth/unauthorized-domain") {
+        return "This website domain isn't authorized in Firebase Console → Authentication → Settings → Authorized domains.";
+      }
+      if (code === "auth/operation-not-allowed") {
+        return "Enable Email/Password sign-in in Firebase Console → Authentication → Sign-in method.";
+      }
+      if (code === "auth/network-request-failed") {
+        return "Network error. Check your internet connection and try again.";
+      }
+      return (err && err.message) || "Authentication failed.";
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("auth-error");
+      errEl.style.display = "none";
+
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-pass").value;
+
+      try {
+        if (authMode === "register") {
+          const name = document.getElementById("reg-name").value.trim();
+          const studentId = document.getElementById("reg-sid").value.trim();
+          if (!name || !studentId) throw new Error("Please enter both your Full Name and Student ID.");
+
+          pendingRegProfile = { name, studentId, email };
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          await db.ref("users/" + cred.user.uid).set(pendingRegProfile);
+          userProfile = { ...pendingRegProfile };
+          pendingRegProfile = null;
+          applyStudentUI(userProfile);
+          showToast(`Welcome, ${userProfile.name.split(/\s+/)[0]}!`, "success");
+        } else {
+          pendingRegProfile = null;
+          await auth.signInWithEmailAndPassword(email, pass);
+        }
+      } catch (err) {
+        pendingRegProfile = null;
+        errEl.textContent = friendlyAuthError(err);
+        errEl.style.display = "block";
+      }
+    }
+
+    function detachStudentHistoryListener() {
+      if (activeHistoryRef) {
+        activeHistoryRef.off();
+        activeHistoryRef = null;
+      }
+    }
+
+    function attachAdminListeners() {
+      if (!adminHistoryRef) {
+        adminHistoryRef = db.ref("history");
+        adminHistoryRef.on("value", (snap) => {
+          allHistoryNested = snap.val() || {};
+          if (isAdmin && document.getElementById("view-admin").style.display !== "none") {
+            refreshAdminView();
+          }
+        }, (err) => {
+          console.error("Admin history listener error:", err);
+          showToast("Could not load booking history from Firebase.", "error");
+        });
+      }
+      if (!adminUsersRef) {
+        adminUsersRef = db.ref("users");
+        adminUsersRef.on("value", (snap) => {
+          allUsersData = snap.val() || {};
+          if (isAdmin && document.getElementById("view-admin").style.display !== "none") {
+            refreshAdminView();
+          }
+        }, (err) => {
+          console.error("Admin users listener error:", err);
+        });
+      }
+    }
+
+    function detachAdminListeners() {
+      if (adminHistoryRef) { adminHistoryRef.off(); adminHistoryRef = null; }
+      if (adminUsersRef) { adminUsersRef.off(); adminUsersRef = null; }
+    }
+
+    function logoutUser() {
+      detachStudentHistoryListener();
+      detachAdminListeners();
+      isAdmin = false;
+      selectedSeat = null;
+      zoomedTable = null;
+      userProfile = null;
+      userHistory = {};
+      auth.signOut().then(() => {
+        showToast("Logged out successfully.");
+      }).catch((err) => {
+        showToast(err.message || "Logout failed.", "error");
+      });
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      detachStudentHistoryListener();
+
+      if (user) {
+        try {
+          const snap = await db.ref("users/" + user.uid).once("value");
+          const fetched = snap.val();
+          if (fetched) {
+            userProfile = fetched;
+          } else if (pendingRegProfile && pendingRegProfile.email.toLowerCase() === (user.email || "").toLowerCase()) {
+            userProfile = { ...pendingRegProfile };
+          } else {
+            userProfile = { name: (user.email || "Student").split("@")[0], studentId: "STUDENT", email: user.email || "" };
+          }
+        } catch (_) {
+          userProfile = pendingRegProfile || { name: (user.email || "Student").split("@")[0], studentId: "STUDENT", email: user.email || "" };
+        }
+
+        applyStudentUI(userProfile);
+
+        activeHistoryRef = db.ref("history/" + user.uid);
+        activeHistoryRef.on("value", (hSnap) => {
+          userHistory = hSnap.val() || {};
+          renderBookings();
+        }, (err) => console.error("Student history listener error:", err));
+      } else {
+        userProfile = null;
+        userHistory = {};
+      }
+      updateScreens();
+    });
+
+    function updateScreens() {
+      const show = Boolean(currentUser || isAdmin);
+      document.getElementById("auth-screen").style.display = show ? "none" : "flex";
+      document.getElementById("app-shell").style.display = show ? "grid" : "none";
+      document.getElementById("mobile-nav").style.display = (show && window.innerWidth <= 860) ? "flex" : "none";
+      if (isAdmin && !currentUser) {
+        switchView("admin");
+      } else if (show) {
+        renderAll();
+        setTimeout(applyReadableDefaultZoom, 40);
+      }
+    }
+
+    function switchView(view) {
+      ["dashboard", "bookings", "profile", "admin"].forEach(v => {
+        document.getElementById("view-" + v).style.display = v === view ? (v === "dashboard" ? "flex" : "block") : "none";
+        const s = document.getElementById("side-" + v); if (s) s.classList.toggle("active", v === view);
+        const m = document.getElementById("mob-" + v); if (m) m.classList.toggle("active", v === view);
+      });
+      if (view === "dashboard" && sectionMode === "FULL") setTimeout(applyMapZoom, 30);
+      if (view === "bookings") renderBookings();
+      if (view === "admin") refreshAdminView();
+    }
+
+    // =========================================================================
+    // 8. LIVE SEATS LISTENER, TIMERS & ATOMIC AUTO-EXPIRY
+    // =========================================================================
+    seatsRef.on("value", (snapshot) => {
+      liveSeats = snapshot.val() || {};
+      checkExpiredSeats();
+      if (selectedSeat && liveSeats[selectedSeat.seatKey]) selectedSeat = null;
+      renderAll();
+    }, (err) => {
+      console.error("Seats listener error:", err);
+      document.getElementById("auth-live-count").textContent = "Unable to read live seats (check DB rules)";
+      showToast("Could not connect to seats database.", "error");
+    });
+
+    setInterval(() => {
+      checkExpiredSeats();
+      document.querySelectorAll(".live-timer[data-expires]").forEach(el => {
+        el.textContent = formatTimeLeft(Number(el.dataset.expires));
+      });
+    }, 1000);
+
+    async function checkExpiredSeats() {
+      const now = Date.now();
+      for (const [seatKey, data] of Object.entries(liveSeats)) {
+        if (data && data.status === "occupied" && data.expiresAt && now >= data.expiresAt) {
+          if (releasingSet.has(seatKey)) continue;
+          releasingSet.add(seatKey);
+
+          const isMine = currentUser && data.uid === currentUser.uid;
+          const seatCode = seatKey.replace(/^floor_\d+_/, "");
+
+          try {
+            // Atomic transaction so only one client releases & updates history
+            const txn = await seatsRef.child(seatKey).transaction((cur) => {
+              if (cur && cur.status === "occupied" && cur.expiresAt && now >= cur.expiresAt) {
+                return null;
+              }
+              return undefined;
+            });
+
+            if (txn.committed) {
+              const prev = data;
+              if (prev.uid && prev.historyId) {
+                const actualMins = Number(Math.max(0.1, (now - (prev.bookedAt || now)) / 60000).toFixed(1));
+                await db.ref(`history/${prev.uid}/${prev.historyId}`).update({
+                  status: "Expired",
+                  endedAt: now,
+                  actualDurationMins: actualMins,
+                  cancelledBy: "System (Auto-Expiry)",
+                  cancelReason: "Booking duration completed"
+                });
+              }
+              if (isMine) showToast(`Your booking for ${seatCode} expired and was auto-released.`);
+            }
+          } catch (e) {
+            console.error("Auto-expiry error:", e);
+          } finally {
+            releasingSet.delete(seatKey);
+          }
+        }
+      }
+    }
+
+    function formatTimeLeft(expiresAt) {
+      const sec = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0 ? `${h}h ${m}m` : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // =========================================================================
+    // 9. SEAT DEFINITIONS, LIVE SEARCH & RENDERING
+    // =========================================================================
+    function getAllSeats() {
+      const list = [];
+      LEFT_TABLES.forEach(t => {
+        for (let s = 1; s <= SEATS_PER_TABLE; s++) {
+          const seatCode = `${t.code}-${s}`;
+          list.push({ seatKey: makeSeatKey(seatCode), seatCode, tableCode: t.code, section: "Left Section" });
+        }
+      });
+      RIGHT_TABLES.forEach(t => {
+        for (let s = 1; s <= SEATS_PER_TABLE; s++) {
+          const seatCode = `${t.code}-${s}`;
+          list.push({ seatKey: makeSeatKey(seatCode), seatCode, tableCode: t.code, section: "Right Section" });
+        }
+      });
+      return list;
+    }
+
+    function getTableFreeCount(tableCode) {
+      let free = 0;
+      for (let s = 1; s <= SEATS_PER_TABLE; s++) {
+        if (!liveSeats[makeSeatKey(`${tableCode}-${s}`)]) free++;
+      }
+      return free;
+    }
+
+    function handleSearchInput() {
+      const q = (document.getElementById("seat-search").value || "").trim().toUpperCase();
+      if (q) {
+        const tableMatch = q.match(/^(L[1-6]|R(?:[1-9]|[12]\d|3[0-2]))/);
+        if (tableMatch) {
+          const tCode = tableMatch[1];
+          const targetMode = tCode.startsWith("L")
+            ? "LEFT"
+            : parseInt(tCode.slice(1), 10) <= 16 ? "RIGHT1" : "RIGHT2";
+          if (sectionMode !== "FULL" && sectionMode !== targetMode) {
+            setSectionMode(targetMode);
+            return;
+          }
+        }
+      }
+      renderActiveMap();
+      if (q) {
+        setTimeout(() => {
+          const hit = document.querySelector(".search-hit");
+          if (hit) hit.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+        }, 60);
+      }
+    }
+
+    function renderAll() {
+      const allSeats = getAllSeats();
+      let free = 0, occ = 0, blk = 0, myActive = 0;
+
+      allSeats.forEach(s => {
+        const info = liveSeats[s.seatKey];
+        if (!info) free++;
+        else if (info.status === "blocked") blk++;
+        else if (info.status === "occupied") {
+          occ++;
+          if (currentUser && info.uid === currentUser.uid) myActive++;
+        }
+      });
+
+      document.getElementById("stat-total").textContent = allSeats.length;
+      document.getElementById("stat-free").textContent = free;
+      document.getElementById("stat-occ").textContent = occ;
+      document.getElementById("stat-blk").textContent = blk;
+      document.getElementById("active-notif-count").textContent = myActive;
+      document.getElementById("auth-live-count").textContent = `${free} of ${allSeats.length} seats available live`;
+
+      renderActiveMap();
+      renderSummaryCard();
+      if (zoomedTable && document.getElementById("table-zoom-modal").classList.contains("active")) {
+        renderZoomedTableStage();
+      }
+      if (isAdmin && document.getElementById("view-admin").style.display !== "none") {
+        renderAdminSeatTable();
+      }
+    }
+
+    function createChairBtn(section, tableCode, seatNum, orient, query) {
+      const seatCode = `${tableCode}-${seatNum}`;
+      const seatKey = makeSeatKey(seatCode);
+      const info = liveSeats[seatKey];
+      const isSelected = selectedSeat && selectedSeat.seatKey === seatKey;
+
+      let stateClass = "free";
+      let tip = `${seatCode} (${section}) • Available`;
+      if (info && info.status === "blocked") {
+        stateClass = "blocked"; tip = `${seatCode} • Blocked by Admin`;
+      } else if (info && info.status === "occupied") {
+        const isMine = currentUser && info.uid === currentUser.uid;
+        stateClass = isMine ? "mine" : "occupied";
+        tip = isMine
+          ? `${seatCode} • Reserved by You (${formatTimeLeft(info.expiresAt)} left)`
+          : `${seatCode} • Occupied by ${info.userName || "Student"}`;
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = tip;
+      btn.textContent = String(seatNum);
+      btn.className = `seat-node ${orient} ${stateClass}` +
+        (isSelected ? " selected" : "") +
+        (query && (seatCode.includes(query) || tableCode === query) ? " search-hit" : "");
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        handleSeatClick({ seatKey, seatCode, tableCode, section }, info);
+      };
+      return btn;
+    }
+
+    function buildTableUnit(section, tableCode, query) {
+      const unit = document.createElement("div");
+      unit.className = "table-unit";
+
+      const topRow = document.createElement("div");
+      topRow.className = "t-edge-h";
+      topRow.appendChild(createChairBtn(section, tableCode, 1, "h", query));
+      topRow.appendChild(createChairBtn(section, tableCode, 2, "h", query));
+
+      const middle = document.createElement("div");
+      middle.className = "t-middle";
+
+      const leftCol = document.createElement("div");
+      leftCol.className = "t-edge-v";
+      leftCol.appendChild(createChairBtn(section, tableCode, 3, "v", query));
+      leftCol.appendChild(createChairBtn(section, tableCode, 4, "v", query));
+
+      const freeCnt = getTableFreeCount(tableCode);
+      const wood = document.createElement("button");
+      wood.type = "button";
+      wood.className = "t-wood";
+      wood.title = `Tap to open giant seat picker for Table ${tableCode} (${freeCnt}/${SEATS_PER_TABLE} free)`;
+      wood.innerHTML = `<span class="t-code">${tableCode}</span><span class="t-free-badge${freeCnt === 0 ? " full" : ""}">${freeCnt}/${SEATS_PER_TABLE}</span>`;
+      wood.onclick = () => openTableZoomModal(tableCode, section);
+
+      const rightCol = document.createElement("div");
+      rightCol.className = "t-edge-v";
+      rightCol.appendChild(createChairBtn(section, tableCode, 5, "v", query));
+      rightCol.appendChild(createChairBtn(section, tableCode, 6, "v", query));
+
+      middle.appendChild(leftCol);
+      middle.appendChild(wood);
+      middle.appendChild(rightCol);
+
+      const botRow = document.createElement("div");
+      botRow.className = "t-edge-h";
+      botRow.appendChild(createChairBtn(section, tableCode, 7, "h", query));
+      botRow.appendChild(createChairBtn(section, tableCode, 8, "h", query));
+
+      unit.appendChild(topRow);
+      unit.appendChild(middle);
+      unit.appendChild(botRow);
+      return unit;
+    }
+
+    function renderActiveMap() {
+      const query = (document.getElementById("seat-search").value || "").trim().toUpperCase();
+
+      if (sectionMode === "FULL") {
+        const leftGrid = document.getElementById("left-tables-grid");
+        leftGrid.innerHTML = "";
+        LEFT_TABLES.forEach(t => {
+          const el = buildTableUnit("Left Section", t.code, query);
+          el.style.gridRow = t.row;
+          el.style.gridColumn = t.col;
+          leftGrid.appendChild(el);
+        });
+
+        const rightGrid = document.getElementById("right-tables-grid");
+        rightGrid.innerHTML = "";
+        RIGHT_TABLES.forEach(t => {
+          rightGrid.appendChild(buildTableUnit("Right Section", t.code, query));
+        });
+        applyMapZoom();
+      } else {
+        const grid = document.getElementById("section-grid-view");
+        grid.innerHTML = "";
+        grid.classList.toggle("left-cols", sectionMode === "LEFT");
+
+        let list = [];
+        let sectionName = "Right Section";
+        if (sectionMode === "LEFT") { list = LEFT_TABLES; sectionName = "Left Section"; }
+        else if (sectionMode === "RIGHT1") list = RIGHT_TABLES.slice(0, 16);
+        else if (sectionMode === "RIGHT2") list = RIGHT_TABLES.slice(16, 32);
+
+        list.forEach(t => {
+          const freeCnt = getTableFreeCount(t.code);
+          const card = document.createElement("div");
+          card.className = "section-table-card";
+          card.innerHTML = `
+            <div class="stc-top">
+              <strong>Table ${t.code} · <span style="color:${freeCnt === 0 ? "var(--seat-occ)" : "var(--seat-free)"}">${freeCnt}/8</span></strong>
+              <button type="button" onclick="openTableZoomModal('${t.code}', '${sectionName}')">Zoom</button>
+            </div>
+          `;
+          card.appendChild(buildTableUnit(sectionName, t.code, query));
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 10. TAP TABLE TO ZOOM MODAL (GIANT SEAT PICKER + INLINE RESERVE)
+    // =========================================================================
+    function openTableZoomModal(tableCode, section) {
+      zoomedTable = { tableCode, section };
+      document.getElementById("tz-title").textContent = `Table ${tableCode}`;
+      document.getElementById("tz-subtitle").textContent = `${section} • Tap any giant seat below`;
+      renderZoomedTableStage();
+      document.getElementById("table-zoom-modal").classList.add("active");
+    }
+    function closeTableZoomModal() {
+      document.getElementById("table-zoom-modal").classList.remove("active");
+      zoomedTable = null;
+    }
+
+    function createGiantSeatBtn(tableCode, section, seatNum) {
+      const seatCode = `${tableCode}-${seatNum}`;
+      const seatKey = makeSeatKey(seatCode);
+      const info = liveSeats[seatKey];
+      const isSelected = selectedSeat && selectedSeat.seatKey === seatKey;
+
+      let stateClass = "free";
+      let subLabel = "Available";
+      if (info && info.status === "blocked") {
+        stateClass = "blocked"; subLabel = "Blocked";
+      } else if (info && info.status === "occupied") {
+        const isMine = currentUser && info.uid === currentUser.uid;
+        stateClass = isMine ? "mine" : "occupied";
+        subLabel = isMine
+          ? `Yours · <span class="live-timer" data-expires="${Number(info.expiresAt)}">${formatTimeLeft(info.expiresAt)}</span>`
+          : escapeHtml((info.userName || "Occupied").split(" ")[0]);
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `giant-seat-btn ${stateClass}` + (isSelected ? " selected" : "");
+      btn.innerHTML = `<strong>${seatCode}</strong><small>${subLabel}</small>`;
+      btn.onclick = () => {
+        if (!info) {
+          selectedSeat = { seatKey, seatCode, tableCode, section };
+          renderActiveMap();
+          renderSummaryCard();
+          renderZoomedTableStage();
+        } else {
+          handleSeatClick({ seatKey, seatCode, tableCode, section }, info);
+        }
+      };
+      return btn;
+    }
+
+    function renderZoomedTableStage() {
+      if (!zoomedTable) return;
+      const { tableCode, section } = zoomedTable;
+      const freeCnt = getTableFreeCount(tableCode);
+      const stage = document.getElementById("tz-stage");
+      stage.innerHTML = "";
+
+      const topRow = document.createElement("div");
+      topRow.className = "zoom-seat-row";
+      topRow.appendChild(createGiantSeatBtn(tableCode, section, 1));
+      topRow.appendChild(createGiantSeatBtn(tableCode, section, 2));
+
+      const mid = document.createElement("div");
+      mid.className = "zoom-middle-row";
+
+      const leftCol = document.createElement("div");
+      leftCol.className = "zoom-side-col";
+      leftCol.appendChild(createGiantSeatBtn(tableCode, section, 3));
+      leftCol.appendChild(createGiantSeatBtn(tableCode, section, 4));
+
+      const wood = document.createElement("div");
+      wood.className = "zoom-wood-center";
+      wood.innerHTML = `<strong>${tableCode}</strong><span>${freeCnt}/8 Free</span>`;
+
+      const rightCol = document.createElement("div");
+      rightCol.className = "zoom-side-col";
+      rightCol.appendChild(createGiantSeatBtn(tableCode, section, 5));
+      rightCol.appendChild(createGiantSeatBtn(tableCode, section, 6));
+
+      mid.appendChild(leftCol);
+      mid.appendChild(wood);
+      mid.appendChild(rightCol);
+
+      const botRow = document.createElement("div");
+      botRow.className = "zoom-seat-row";
+      botRow.appendChild(createGiantSeatBtn(tableCode, section, 7));
+      botRow.appendChild(createGiantSeatBtn(tableCode, section, 8));
+
+      stage.appendChild(topRow);
+      stage.appendChild(mid);
+      stage.appendChild(botRow);
+
+      const inlineBox = document.getElementById("tz-inline-reserve");
+      if (selectedSeat && selectedSeat.tableCode === tableCode && !liveSeats[selectedSeat.seatKey]) {
+        document.getElementById("tz-selected-label").textContent = `Selected: ${selectedSeat.seatCode}`;
+        document.getElementById("tz-reserve-btn").textContent = `Reserve Seat ${selectedSeat.seatCode} →`;
+        document.getElementById("tz-reserve-btn").disabled = !currentUser || isBookingBusy;
+        inlineBox.classList.add("show");
+      } else {
+        inlineBox.classList.remove("show");
+      }
+    }
+
+    async function reserveFromZoomModal() {
+      const mins = parseInt(document.getElementById("tz-duration").value, 10);
+      const ok = await executeReservation(mins);
+      if (ok) closeTableZoomModal();
+    }
+
+    function handleSeatClick(seatObj, info) {
+      if (!info) {
+        selectedSeat = seatObj;
+        renderActiveMap();
+        renderSummaryCard();
+      } else if (info.status === "blocked") {
+        openInfoModal(seatObj, info, "This seat is blocked by the library admin for maintenance.", false);
+      } else if (info.status === "occupied") {
+        const isMine = currentUser && info.uid === currentUser.uid;
+        const expStr = new Date(info.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const msg = isMine
+          ? `You booked ${seatObj.seatCode} (${seatObj.section}, Table ${seatObj.tableCode}) until ${expStr}.`
+          : `Occupied by ${info.userName || "Student"} (${info.studentId || "—"}) until ${expStr}.`;
+        openInfoModal(seatObj, info, msg, isMine);
+      }
+    }
+
+    function renderSummaryCard() {
+      document.getElementById("sum-seat-code").textContent = selectedSeat ? selectedSeat.seatCode : "Pick a Seat";
+      document.getElementById("sum-section-table").textContent = selectedSeat ? `${selectedSeat.section} • Table ${selectedSeat.tableCode}` : "—";
+      document.getElementById("reserve-btn").disabled = !selectedSeat || !currentUser || isBookingBusy;
+    }
+
+    // =========================================================================
+    // 11. RESERVE (ATOMIC TRANSACTION) & CANCEL SEATS
+    // =========================================================================
+    async function reserveSelectedSeat() {
+      const mins = parseInt(document.getElementById("sum-duration").value, 10);
+      await executeReservation(mins);
+    }
+
+    async function executeReservation(mins) {
+      if (!currentUser || !selectedSeat || isBookingBusy) return false;
+
+      if (!ALLOW_MULTIPLE_SEATS) {
+        const existing = Object.values(liveSeats).find(s => s && s.status === "occupied" && s.uid === currentUser.uid);
+        if (existing) {
+          showToast("You already have an active seat. Cancel it in My Bookings first.", "error");
+          return false;
+        }
+      }
+
+      isBookingBusy = true;
+      renderSummaryCard();
+
+      const now = Date.now();
+      const expiresAt = now + mins * 60 * 1000;
+      const copy = { ...selectedSeat };
+      const historyId = db.ref("history/" + currentUser.uid).push().key;
+
+      const seatPayload = {
+        status: "occupied",
+        uid: currentUser.uid,
+        userName: userProfile ? userProfile.name : (currentUser.email || "Student"),
+        studentId: userProfile ? userProfile.studentId : "—",
+        bookedAt: now,
+        expiresAt,
+        durationMins: mins,
+        historyId
+      };
+
+      const historyPayload = {
+        id: historyId,
+        seatKey: copy.seatKey,
+        seatCode: copy.seatCode,
+        tableCode: copy.tableCode,
+        section: copy.section,
+        uid: currentUser.uid,
+        userName: seatPayload.userName,
+        studentId: seatPayload.studentId,
+        bookedAt: now,
+        expiresAt,
+        endedAt: null,
+        cancelledAt: null,
+        durationMins: mins,
+        actualDurationMins: null,
+        status: "Active",
+        cancelledBy: "",
+        cancelReason: ""
+      };
+
+      try {
+        const txn = await seatsRef.child(copy.seatKey).transaction((cur) => {
+          if (cur !== null) return undefined; // Already occupied or blocked
+          return seatPayload;
+        });
+
+        if (!txn.committed) {
+          selectedSeat = null;
+          renderAll();
+          showToast("That seat was just taken or blocked. Please choose another.", "error");
+          return false;
+        }
+
+        await db.ref(`history/${currentUser.uid}/${historyId}`).set(historyPayload);
+        selectedSeat = null;
+
+        const sStr = new Date(now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const eStr = new Date(expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("conf-seat").textContent = copy.seatCode;
+        document.getElementById("conf-location").textContent = `${copy.section} • Table ${copy.tableCode}`;
+        document.getElementById("conf-time").textContent = `${sStr} – ${eStr} (${mins}m)`;
+        document.getElementById("booked-modal").classList.add("active");
+        return true;
+      } catch (err) {
+        console.error("Booking error:", err);
+        showToast(err.message || "Could not book seat. Check your connection.", "error");
+        return false;
+      } finally {
+        isBookingBusy = false;
+        renderSummaryCard();
+        if (zoomedTable) renderZoomedTableStage();
+      }
+    }
+
+    function closeBookedModal(goBookings) {
+      document.getElementById("booked-modal").classList.remove("active");
+      if (goBookings) switchView("bookings");
+    }
+
+    function openInfoModal(seatObj, info, desc, canCancel) {
+      inspectedCancel = { seatKey: seatObj.seatKey, seatCode: seatObj.seatCode, historyId: info.historyId, bookedAt: info.bookedAt };
+      document.getElementById("info-seat-title").textContent = `Seat ${seatObj.seatCode} • ${seatObj.section}`;
+      document.getElementById("info-seat-desc").textContent = desc;
+      document.getElementById("cancel-reason-box").style.display = canCancel ? "block" : "none";
+      document.getElementById("info-cancel-btn").style.display = canCancel ? "block" : "none";
+      document.getElementById("seat-info-modal").classList.add("active");
+    }
+
+    function openCancelByBooking(seatKey, seatCode, historyId, bookedAt) {
+      inspectedCancel = { seatKey, seatCode, historyId, bookedAt };
+      document.getElementById("info-seat-title").textContent = `Cancel Seat ${seatCode}`;
+      document.getElementById("info-seat-desc").textContent = "Free this seat immediately for other students.";
+      document.getElementById("cancel-reason-box").style.display = "block";
+      document.getElementById("info-cancel-btn").style.display = "block";
+      document.getElementById("seat-info-modal").classList.add("active");
+    }
+
+    function closeSeatInfoModal() {
+      document.getElementById("seat-info-modal").classList.remove("active");
+      inspectedCancel = null;
+    }
+
+    async function confirmCancelFromModal() {
+      if (!inspectedCancel || !currentUser) return;
+      const reason = document.getElementById("cancel-reason-select").value;
+      const { seatKey, seatCode, historyId, bookedAt } = inspectedCancel;
+      const now = Date.now();
+      const actualMins = Number(Math.max(0.1, (now - (bookedAt || now)) / 60000).toFixed(1));
+
+      try {
+        const updates = {};
+        updates["seats/" + seatKey] = null;
+        if (historyId) {
+          const p = `history/${currentUser.uid}/${historyId}`;
+          updates[`${p}/status`] = "Cancelled";
+          updates[`${p}/endedAt`] = now;
+          updates[`${p}/cancelledAt`] = now;
+          updates[`${p}/actualDurationMins`] = actualMins;
+          updates[`${p}/cancelledBy`] = "Student";
+          updates[`${p}/cancelReason`] = reason;
+        }
+        await db.ref().update(updates);
+        closeSeatInfoModal();
+        showToast(`Seat ${seatCode || ""} cancelled and freed.`, "success");
+      } catch (err) {
+        console.error("Cancel error:", err);
+        showToast(err.message || "Could not cancel booking.", "error");
+      }
+    }
+
+    // =========================================================================
+    // 12. MY BOOKINGS VIEW (Backwards-compatible with old index.html records)
+    // =========================================================================
+    function renderBookings() {
+      const list = document.getElementById("bookings-list");
+      if (!currentUser) {
+        list.innerHTML = `<div class="glass-panel" style="padding:20px;">Sign in as a student to view your bookings.</div>`;
+        return;
+      }
+
+      const items = Object.entries(userHistory)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (b.bookedAt || 0) - (a.bookedAt || 0));
+
+      if (!items.length) {
+        list.innerHTML = `<div class="glass-panel" style="padding:20px;">No bookings yet. Select a green seat on the map to reserve!</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(b => {
+        const seatKey = b.seatKey || makeSeatKey(b.seatCode || "");
+        const seatCode = b.seatCode || seatKey.replace(/^floor_\d+_/, "");
+        const s = new Date(b.bookedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const e = new Date(b.endedAt || b.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const d = new Date(b.bookedAt).toLocaleDateString([], { month: "short", day: "numeric" });
+        const pill = b.status === "Expired" ? "pill-expired" : b.status === "Cancelled" ? "pill-cancelled" : (b.status && b.status.includes("Admin")) ? "pill-admin" : "pill-active";
+        const isLiveMine = b.status === "Active" && liveSeats[seatKey] && liveSeats[seatKey].uid === currentUser.uid;
+        const durText = `${b.durationMins || 0}m booked${b.actualDurationMins != null ? ` • ${b.actualDurationMins}m actual` : ""}`;
+        const timerBadge = isLiveMine ? ` • <strong style="color:var(--seat-mine)">Time left: <span class="live-timer" data-expires="${Number(b.expiresAt)}">${formatTimeLeft(b.expiresAt)}</span></strong>` : "";
+        const reasonTxt = b.cancelReason ? `<div style="font-size:11px; color:var(--text-muted);">Note: ${escapeHtml(b.cancelReason)}</div>` : "";
+        const locTxt = [b.section, b.tableCode ? `Table ${b.tableCode}` : ""].filter(Boolean).join(" • ") || b.floorName || "Central Library";
+
+        return `
+          <div class="glass-panel booking-item-card">
+            <div class="booking-top">
+              <div>
+                <strong style="font-size:16px;">Seat ${escapeHtml(seatCode)}</strong>
+                <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(locTxt)}</div>
+              </div>
+              <span class="pill-badge ${pill}">${escapeHtml(b.status || "Active")}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); font-weight:600;">🕒 ${s} – ${e} • ${d} (${durText})${timerBadge}</div>
+            ${reasonTxt}
+            ${isLiveMine ? `<button class="btn-danger-soft" onclick="openCancelByBooking('${escapeAttr(seatKey)}','${escapeAttr(seatCode)}','${escapeAttr(b.id)}',${Number(b.bookedAt) || Date.now()})">Cancel Booking</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 13. ADMIN PANEL, HIGH/LOW ANALYTICS & CSV EXPORT
+    // =========================================================================
+    function openAdminModal() {
+      if (isAdmin) return switchView("admin");
+      document.getElementById("admin-code-input").value = "";
+      document.getElementById("admin-modal").classList.add("active");
+    }
+    function closeAdminModal() { document.getElementById("admin-modal").classList.remove("active"); }
+
+    function unlockAdmin() {
+      if (document.getElementById("admin-code-input").value === ADMIN_PASSCODE) {
+        isAdmin = true;
+        closeAdminModal();
+        attachAdminListeners();
+        updateScreens();
+        switchView("admin");
+        showToast("Admin Panel unlocked.", "success");
+      } else {
+        showToast("Incorrect admin passcode.", "error");
+      }
+    }
+    function exitAdmin() {
+      isAdmin = false;
+      detachAdminListeners();
+      updateScreens();
+      if (currentUser) switchView("dashboard");
+    }
+
+    function inferLegacySection(seatKey, seatCode) {
+      if (seatCode.startsWith("L")) return "Left Section";
+      if (seatCode.startsWith("R")) return "Right Section";
+      if (seatKey.startsWith("floor_2_")) return "Legacy (Old Floor 2)";
+      if (seatKey.startsWith("floor_3_")) return "Legacy (Old Floor 3)";
+      return "Legacy Layout";
+    }
+
+    function getFilteredAdminBookings() {
+      const rangeFilter = document.getElementById("admin-range-select").value;
+      const now = Date.now();
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+
+      let minTime = 0;
+      if (rangeFilter === "TODAY") minTime = startOfToday.getTime();
+      else if (rangeFilter === "7D") minTime = now - 7 * 86400000;
+      else if (rangeFilter === "30D") minTime = now - 30 * 86400000;
+
+      const records = [];
+      Object.entries(allHistoryNested).forEach(([uid, userMap]) => {
+        if (!userMap || typeof userMap !== "object") return;
+        const prof = allUsersData[uid] || {};
+        Object.entries(userMap).forEach(([recordId, r]) => {
+          if (!r || !r.bookedAt || r.bookedAt < minTime) return;
+          const seatKey = r.seatKey || "";
+          const seatCode = r.seatCode || (seatKey ? seatKey.replace(/^floor_\d+_/, "") : "—");
+          const tableCode = r.tableCode || (seatCode.includes("-") ? seatCode.split("-")[0] : "—");
+          const section = r.section || inferLegacySection(seatKey, seatCode);
+          const actualMins = r.actualDurationMins != null
+            ? Number(r.actualDurationMins)
+            : (r.endedAt ? Number(Math.max(0.1, (r.endedAt - r.bookedAt) / 60000).toFixed(1)) : "");
+
+          records.push({
+            id: recordId,
+            uid,
+            userName: r.userName || prof.name || "Student",
+            studentId: r.studentId || prof.studentId || "—",
+            seatKey,
+            section,
+            tableCode,
+            seatCode,
+            bookedAt: r.bookedAt,
+            expiresAt: r.expiresAt || null,
+            endedAt: r.endedAt || r.cancelledAt || null,
+            durationMins: Number(r.durationMins || 0),
+            actualDurationMins: actualMins,
+            status: r.status || "Active",
+            cancelledBy: r.cancelledBy || "",
+            cancelReason: r.cancelReason || ""
+          });
+        });
+      });
+      return records.sort((a, b) => b.bookedAt - a.bookedAt);
+    }
+
+    function computeDemandStats(records) {
+      const hourMap = {};
+      for (let h = 8; h <= 19; h++) hourMap[h] = { hour: h, total: 0, active: 0, expired: 0, cancelled: 0 };
+
+      const dayMap = {}, weekdayMap = {}, sectionMap = {}, tableMap = {};
+      let active = 0, expired = 0, cancelledStudent = 0, releasedAdmin = 0;
+      let totalBookedMins = 0, totalActualMins = 0, actualCount = 0;
+
+      records.forEach(r => {
+        const dt = new Date(r.bookedAt);
+        const h = dt.getHours();
+        if (!hourMap[h]) hourMap[h] = { hour: h, total: 0, active: 0, expired: 0, cancelled: 0 };
+        hourMap[h].total++;
+
+        if (r.status === "Active") { active++; hourMap[h].active++; }
+        else if (r.status === "Expired") { expired++; hourMap[h].expired++; }
+        else if (r.status === "Cancelled") { cancelledStudent++; hourMap[h].cancelled++; }
+        else if (r.status && r.status.includes("Admin")) { releasedAdmin++; hourMap[h].cancelled++; }
+
+        totalBookedMins += r.durationMins;
+        if (r.actualDurationMins !== "" && !isNaN(r.actualDurationMins)) {
+          totalActualMins += Number(r.actualDurationMins);
+          actualCount++;
+        }
+
+        const dateKey = dt.toISOString().slice(0, 10);
+        const dayName = dt.toLocaleDateString([], { weekday: "long" });
+        if (!dayMap[dateKey]) dayMap[dateKey] = { date: dateKey, day: dayName, total: 0, mins: 0, cancelled: 0 };
+        dayMap[dateKey].total++;
+        dayMap[dateKey].mins += r.durationMins;
+        if (r.status === "Cancelled" || (r.status && r.status.includes("Admin"))) dayMap[dateKey].cancelled++;
+
+        weekdayMap[dayName] = (weekdayMap[dayName] || 0) + 1;
+        sectionMap[r.section] = (sectionMap[r.section] || 0) + 1;
+        if (r.tableCode && r.tableCode !== "—") tableMap[r.tableCode] = (tableMap[r.tableCode] || 0) + 1;
+      });
+
+      const hours = Object.values(hourMap).sort((a, b) => a.hour - b.hour);
+      const maxHourCount = Math.max(0, ...hours.map(x => x.total));
+      const minHourCount = hours.length ? Math.min(...hours.map(x => x.total)) : 0;
+
+      hours.forEach(h => {
+        if (maxHourCount === 0) h.level = "NO DATA";
+        else if (h.total === 0) h.level = "LOW (Empty)";
+        else if (h.total >= maxHourCount * 0.7) h.level = "HIGH (Peak)";
+        else if (h.total >= maxHourCount * 0.35) h.level = "MEDIUM";
+        else h.level = "LOW";
+      });
+
+      const peakHours = maxHourCount > 0 ? hours.filter(h => h.total === maxHourCount) : [];
+      const lowHours = hours.filter(h => h.total === minHourCount);
+
+      const weekdaysSorted = Object.entries(weekdayMap).sort((a, b) => b[1] - a[1]);
+      const peakDay = weekdaysSorted[0] ? `${weekdaysSorted[0][0]} (${weekdaysSorted[0][1]})` : "—";
+      const lowDay = weekdaysSorted.length ? `${weekdaysSorted[weekdaysSorted.length - 1][0]} (${weekdaysSorted[weekdaysSorted.length - 1][1]})` : "—";
+
+      const topSection = Object.entries(sectionMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+      const topTable = Object.entries(tableMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
+
+      const days = Object.values(dayMap).sort((a, b) => b.date.localeCompare(a.date));
+      const maxDay = Math.max(0, ...days.map(d => d.total));
+      days.forEach(d => {
+        d.level = d.total >= maxDay * 0.7 ? "HIGH" : d.total >= maxDay * 0.35 ? "MEDIUM" : "LOW";
+      });
+
+      return {
+        total: records.length,
+        active, expired, cancelledStudent, releasedAdmin,
+        totalCancelled: cancelledStudent + releasedAdmin,
+        cancelRate: records.length ? (((cancelledStudent + releasedAdmin) / records.length) * 100).toFixed(1) : "0.0",
+        totalBookedHrs: (totalBookedMins / 60).toFixed(2),
+        avgBookedMins: records.length ? (totalBookedMins / records.length).toFixed(1) : "0",
+        avgActualMins: actualCount ? (totalActualMins / actualCount).toFixed(1) : "0",
+        hours, maxHourCount, minHourCount, peakHours, lowHours,
+        days, peakDay, lowDay, topSection, topTable
+      };
+    }
+
+    function fmtHourSlot(h) {
+      const f = (n) => `${n % 12 === 0 ? 12 : n % 12}:00 ${n >= 12 ? "PM" : "AM"}`;
+      return `${f(h)} – ${f((h + 1) % 24)}`;
+    }
+    function fmtHourShort(h) {
+      return `${h % 12 === 0 ? 12 : h % 12}${h >= 12 ? "p" : "a"}`;
+    }
+
+    function refreshAdminView() {
+      if (!isAdmin) return;
+      const records = getFilteredAdminBookings();
+      const stats = computeDemandStats(records);
+
+      document.getElementById("kpi-total").textContent = stats.total;
+      document.getElementById("kpi-active-sub").textContent = `${stats.active} active • ${stats.expired} expired`;
+      document.getElementById("kpi-cancelled").textContent = stats.totalCancelled;
+      document.getElementById("kpi-cancel-rate").textContent = `${stats.cancelRate}% rate (${stats.releasedAdmin} admin)`;
+      document.getElementById("kpi-peak").textContent = stats.peakHours.length ? fmtHourSlot(stats.peakHours[0].hour) : "—";
+      document.getElementById("kpi-peak-cnt").textContent = stats.maxHourCount > 0 ? `${stats.maxHourCount} booking(s)` : "No data yet";
+      document.getElementById("kpi-low").textContent = stats.lowHours.length ? fmtHourSlot(stats.lowHours[0].hour) : "—";
+      document.getElementById("kpi-low-cnt").textContent = `${stats.minHourCount} booking(s)${stats.lowHours.length > 1 ? ` (+${stats.lowHours.length - 1} tied)` : ""}`;
+      document.getElementById("kpi-avg").textContent = `${stats.avgBookedMins}m`;
+      document.getElementById("kpi-actual-sub").textContent = `Actual avg: ${stats.avgActualMins}m`;
+
+      const chart = document.getElementById("admin-demand-bars");
+      chart.innerHTML = stats.hours.map(h => {
+        const pct = stats.maxHourCount > 0 ? Math.max(6, Math.round((h.total / stats.maxHourCount) * 82)) : 4;
+        const cls = h.level.includes("HIGH") ? "high" : h.level === "MEDIUM" ? "med" : h.total > 0 ? "low" : "none";
+        return `
+          <div class="bar-col" title="${fmtHourSlot(h.hour)}: ${h.total} booking(s) — ${h.level}">
+            <span class="bar-val">${h.total}</span>
+            <div class="bar-fill ${cls}" style="height:${pct}px;"></div>
+            <span class="bar-lbl">${fmtHourShort(h.hour)}</span>
+          </div>
+        `;
+      }).join("");
+
+      renderAdminSeatTable();
+      renderAdminLogTable(records);
+    }
+
+    function renderAdminSeatTable() {
+      if (!isAdmin) return;
+      const statusFilter = document.getElementById("admin-status-filter").value;
+      const q = (document.getElementById("admin-search").value || "").trim().toUpperCase();
+
+      const hallSeats = getAllSeats();
+      const knownKeys = new Set(hallSeats.map(s => s.seatKey));
+      const legacyEntries = Object.entries(liveSeats)
+        .filter(([k, v]) => !knownKeys.has(k) && v && (v.status === "occupied" || v.status === "blocked"))
+        .map(([k]) => {
+          const code = k.replace(/^floor_\d+_/, "");
+          return { seatKey: k, seatCode: code, tableCode: "—", section: inferLegacySection(k, code) };
+        });
+
+      const legacyBanner = document.getElementById("admin-legacy-note");
+      if (legacyEntries.length > 0) {
+        legacyBanner.style.display = "block";
+        legacyBanner.textContent = `${legacyEntries.length} old booking(s) from the previous multi-floor / A1–E10 layout are still stored in Firebase (${legacyEntries.map(x => x.seatCode).join(", ")}). They are listed below so you can force-release them or click "Release All".`;
+      } else {
+        legacyBanner.style.display = "none";
+      }
+
+      const combined = [...legacyEntries, ...hallSeats];
+      const filtered = combined.filter(s => {
+        const info = liveSeats[s.seatKey];
+        const st = info?.status === "blocked" ? "blocked" : info?.status === "occupied" ? "occupied" : "free";
+        if (statusFilter !== "ALL" && st !== statusFilter) return false;
+        if (q) {
+          const hay = `${s.seatCode} ${s.section} ${info?.userName || ""} ${info?.studentId || ""}`.toUpperCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("admin-tbody").innerHTML = filtered.map(s => {
+        const info = liveSeats[s.seatKey];
+        let badge = `<span class="pill-badge pill-active">Available</span>`;
+        let student = "—";
+        let left = "—";
+        let action = `<button class="btn-glass" style="padding:5px 11px; font-size:12px;" onclick="adminBlock('${escapeAttr(s.seatKey)}', '${escapeAttr(s.seatCode)}', true)">Block</button>`;
+
+        if (info?.status === "blocked") {
+          badge = `<span class="pill-badge pill-admin">Blocked</span>`;
+          action = `<button class="btn-gradient" style="padding:5px 12px; font-size:12px;" onclick="adminBlock('${escapeAttr(s.seatKey)}', '${escapeAttr(s.seatCode)}', false)">Unblock</button>`;
+        } else if (info?.status === "occupied") {
+          badge = `<span class="pill-badge pill-cancelled">Occupied</span>`;
+          student = `${escapeHtml(info.userName || "Student")} (${escapeHtml(info.studentId || "—")})`;
+          left = `<span class="live-timer" data-expires="${Number(info.expiresAt)}">${formatTimeLeft(info.expiresAt)}</span>`;
+          action = `<button class="btn-danger-soft" style="padding:5px 11px; font-size:12px;" onclick="openReleaseOneModal('${escapeAttr(s.seatKey)}', '${escapeAttr(s.seatCode)}')">Force Release</button>`;
+        }
+        return `<tr><td>${escapeHtml(s.section)}</td><td><strong>${escapeHtml(s.seatCode)}</strong></td><td>${badge}</td><td>${student}</td><td>${left}</td><td>${action}</td></tr>`;
+      }).join("");
+    }
+
+    function renderAdminLogTable(records) {
+      const tbody = document.getElementById("admin-log-tbody");
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No bookings recorded for the selected filters yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = records.slice(0, 100).map(r => {
+        const bDate = new Date(r.bookedAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        const durStr = `${r.durationMins}m booked${r.actualDurationMins !== "" ? ` / ${r.actualDurationMins}m actual` : ""}`;
+        const pill = r.status === "Expired" ? "pill-expired" : r.status === "Cancelled" ? "pill-cancelled" : r.status.includes("Admin") ? "pill-admin" : "pill-active";
+        const detail = r.cancelReason ? `${escapeHtml(r.cancelledBy ? r.cancelledBy + ": " : "")}${escapeHtml(r.cancelReason)}` : "—";
+        return `<tr><td><strong>${escapeHtml(r.seatCode)}</strong><br><small style="color:var(--text-muted)">${escapeHtml(r.section)}</small></td><td>${escapeHtml(r.userName)}<br><small style="color:var(--text-muted)">${escapeHtml(r.studentId)}</small></td><td>${bDate}</td><td>${durStr}</td><td><span class="pill-badge ${pill}">${escapeHtml(r.status)}</span></td><td>${detail}</td></tr>`;
+      }).join("");
+    }
+
+    async function adminBlock(seatKey, seatCode, shouldBlock) {
+      try {
+        if (shouldBlock) await seatsRef.child(seatKey).set({ status: "blocked" });
+        else await seatsRef.child(seatKey).remove();
+        showToast(`Seat ${seatCode} ${shouldBlock ? "blocked" : "unblocked"}.`, "success");
+      } catch (err) {
+        showToast(err.message || "Failed to update seat status.", "error");
+      }
+    }
+
+    function openReleaseOneModal(seatKey, seatCode) {
+      pendingAdminRelease = { mode: "ONE", seatKey, seatCode };
+      document.getElementById("admin-rel-title").textContent = `Force Release ${seatCode}`;
+      document.getElementById("admin-rel-desc").textContent = "This seat will become available immediately. Enter a reason for the log:";
+      document.getElementById("admin-rel-reason").value = "Cleared by Admin";
+      document.getElementById("admin-release-modal").classList.add("active");
+    }
+    function openReleaseAllModal() {
+      pendingAdminRelease = { mode: "ALL" };
+      document.getElementById("admin-rel-title").textContent = "Release All Occupied Seats";
+      document.getElementById("admin-rel-desc").textContent = "All currently occupied seats (including any old layout seats) will be freed. Enter a reason for the log:";
+      document.getElementById("admin-rel-reason").value = "Library closing / mass reset";
+      document.getElementById("admin-release-modal").classList.add("active");
+    }
+    function closeAdminReleaseModal() {
+      document.getElementById("admin-release-modal").classList.remove("active");
+      pendingAdminRelease = null;
+    }
+
+    async function confirmAdminReleaseAction() {
+      if (!pendingAdminRelease) return;
+      const reason = document.getElementById("admin-rel-reason").value.trim() || "Cleared by Admin";
+      const now = Date.now();
+      const targetKeys = pendingAdminRelease.mode === "ONE"
+        ? [pendingAdminRelease.seatKey]
+        : Object.keys(liveSeats).filter(k => liveSeats[k] && liveSeats[k].status === "occupied");
+
+      const updates = {};
+      let count = 0;
+      targetKeys.forEach(seatKey => {
+        const info = liveSeats[seatKey];
+        if (!info || info.status !== "occupied") return;
+        count++;
+        updates["seats/" + seatKey] = null;
+        if (info.uid && info.historyId) {
+          const actualMins = Number(Math.max(0.1, (now - (info.bookedAt || now)) / 60000).toFixed(1));
+          const p = `history/${info.uid}/${info.historyId}`;
+          updates[`${p}/status`] = "Released by Admin";
+          updates[`${p}/endedAt`] = now;
+          updates[`${p}/cancelledAt`] = now;
+          updates[`${p}/actualDurationMins`] = actualMins;
+          updates[`${p}/cancelledBy`] = "Admin";
+          updates[`${p}/cancelReason`] = reason;
+        }
+      });
+
+      try {
+        if (Object.keys(updates).length) await db.ref().update(updates);
+        closeAdminReleaseModal();
+        showToast(`Released ${count} seat(s).`, "success");
+      } catch (err) {
+        showToast(err.message || "Failed to release seat(s).", "error");
+      }
+    }
+
+    // Formula-Injection-Safe CSV Export (UTF-8 BOM + CRLF)
+    function csvCell(val) {
+      if (typeof val === "number" && Number.isFinite(val)) return String(val);
+      let s = val === null || val === undefined ? "" : String(val);
+      s = s.replace(/\r?\n/g, " ").trim();
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    function csvRow(arr) { return arr.map(csvCell).join(","); }
+
+    function exportBookingsCSV(mode) {
+      const records = getFilteredAdminBookings();
+      const stats = computeDemandStats(records);
+      const rangeLabel = document.getElementById("admin-range-select").value;
+      const lines = [];
+
+      if (mode === "FULL") {
+        lines.push(csvRow(["=== LIBRARY SEAT BOOKING ANALYTICS SUMMARY ==="]));
+        lines.push(csvRow(["Metric", "Value"]));
+        lines.push(csvRow(["Report Generated At", new Date().toLocaleString()]));
+        lines.push(csvRow(["Date Range Filter", rangeLabel]));
+        lines.push(csvRow(["Total Bookings", stats.total]));
+        lines.push(csvRow(["Active Bookings", stats.active]));
+        lines.push(csvRow(["Auto-Expired Bookings", stats.expired]));
+        lines.push(csvRow(["Cancelled by Students", stats.cancelledStudent]));
+        lines.push(csvRow(["Released by Admin", stats.releasedAdmin]));
+        lines.push(csvRow(["Cancellation / Release Rate (%)", Number(stats.cancelRate)]));
+        lines.push(csvRow(["Total Scheduled Hours", Number(stats.totalBookedHrs)]));
+        lines.push(csvRow(["Avg Booked Duration (mins)", Number(stats.avgBookedMins)]));
+        lines.push(csvRow(["Avg Actual Stay Duration (mins)", Number(stats.avgActualMins)]));
+        lines.push(csvRow(["Peak (High) Usage Hour(s)", stats.peakHours.map(h => fmtHourSlot(h.hour)).join(" | ") || "No data"]));
+        lines.push(csvRow(["Peak Hour Booking Count", stats.maxHourCount]));
+        lines.push(csvRow(["Low Usage Hour(s)", stats.lowHours.map(h => fmtHourSlot(h.hour)).join(" | ") || "No data"]));
+        lines.push(csvRow(["Low Hour Booking Count", stats.minHourCount]));
+        lines.push(csvRow(["Peak Day of Week", stats.peakDay]));
+        lines.push(csvRow(["Lowest Day of Week", stats.lowDay]));
+        lines.push(csvRow(["Most Used Section", stats.topSection]));
+        lines.push(csvRow(["Most Booked Table", stats.topTable]));
+        lines.push("");
+
+        lines.push(csvRow(["=== HOURLY DEMAND BREAKDOWN (WHEN BOOKINGS ARE HIGH & LOW) ==="]));
+        lines.push(csvRow(["Hour Slot", "Total Bookings", "Active", "Expired", "Cancelled / Admin Released", "Demand Level"]));
+        stats.hours.forEach(h => {
+          lines.push(csvRow([fmtHourSlot(h.hour), h.total, h.active, h.expired, h.cancelled, h.level]));
+        });
+        lines.push("");
+
+        lines.push(csvRow(["=== DAILY DEMAND BREAKDOWN ==="]));
+        lines.push(csvRow(["Date", "Day", "Total Bookings", "Total Booked (mins)", "Cancelled Count", "Demand Level"]));
+        stats.days.forEach(d => {
+          lines.push(csvRow([d.date, d.day, d.total, d.mins, d.cancelled, d.level]));
+        });
+        lines.push("");
+
+        lines.push(csvRow(["=== DETAILED BOOKING, DURATION & CANCELLATION LOG ==="]));
+      }
+
+      lines.push(csvRow([
+        "Booking ID", "Section", "Table", "Seat Code",
+        "Student Name", "Student ID", "Booked Date", "Booked Time", "Hour Slot",
+        "Booked Duration (mins)", "Actual Stay Duration (mins)", "Scheduled Expiry Time",
+        "Ended / Cancelled At", "Status", "Cancelled / Released By", "Cancellation / End Reason"
+      ]));
+
+      records.forEach(r => {
+        const dt = new Date(r.bookedAt);
+        const expStr = r.expiresAt ? new Date(r.expiresAt).toLocaleString() : "";
+        const endStr = r.endedAt ? new Date(r.endedAt).toLocaleString() : "";
+        lines.push(csvRow([
+          r.id, r.section, r.tableCode, r.seatCode,
+          r.userName, r.studentId, dt.toISOString().slice(0, 10),
+          dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+          fmtHourSlot(dt.getHours()),
+          r.durationMins, r.actualDurationMins === "" ? "" : Number(r.actualDurationMins),
+          expStr, endStr, r.status, r.cancelledBy, r.cancelReason
+        ]));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = mode === "FULL" ? `library_bookings_analytics_${stamp}.csv` : `library_bookings_raw_${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${a.download}`, "success");
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeAttr(s) {
+      return String(s ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
